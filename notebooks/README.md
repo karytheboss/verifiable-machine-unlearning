@@ -17,6 +17,9 @@ WikiArt dataset to the local laptop.
 - `03_train_original_lora.ipynb` — corrected artist-balanced ORIGINAL LoRA run.
   Use its `original_lora_balanced_v2` Drive output; earlier `original_lora`
   outputs omit three artists because of grouped manifest order.
+- `04_reference_van_gogh.ipynb`, `05_reference_monet.ipynb`, and
+  `06_reference_dali.ipynb` — independent T4 runs that use the ORIGINAL recipe
+  and exclude one artist's curated training images each.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

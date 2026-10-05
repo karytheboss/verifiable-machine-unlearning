@@ -26,7 +26,16 @@ until a teammate executes the corresponding notebook and returns its outputs.
    A prior `original_lora` run used the first 700 artist-grouped manifest rows;
    it omitted three artists and must not be used as ORIGINAL. The v2 directory
    intentionally leaves that older artifact untouched.
-5. Train the three references independently on separate Colab accounts.
+5. Train the three references independently, ideally on separate Colab T4
+   accounts: [`04_reference_van_gogh.ipynb`](../notebooks/04_reference_van_gogh.ipynb),
+   [`05_reference_monet.ipynb`](../notebooks/05_reference_monet.ipynb), and
+   [`06_reference_dali.ipynb`](../notebooks/06_reference_dali.ipynb). Each
+   notebook uses the ORIGINAL effective config and excludes its target artist
+   before caching. They write to distinct Drive directories under
+   `checkpoints/references/`. Teammates need access to the same Drive subset and
+   must add their own read-only `GITHUB_TOKEN` secret in their Colab accounts.
+   The benchmark checks session feasibility; it does not change the total
+   training steps, because the references must match ORIGINAL's recipe.
 6. Run UCE from merged ORIGINAL weights, checkpointing after every revoked set.
 7. Generate deterministic evaluation shards and collect denoising losses.
 8. Download small evidence artifacts for local metric aggregation.
@@ -52,6 +61,11 @@ paste it into a notebook cell, source file, or chat message.
 - Write resumable state frequently and support the script's `--resume` option.
 - Copy final small artifacts and manifests back to Drive and `results/`.
 - Never commit checkpoints, source images, or raw generated corpora.
+
+The REFERENCE models are a comparison to fine-tuning on nine artists. Their
+shared Stable Diffusion base may have encountered those artists before this
+project; "never saw target" refers only to this project's curated training
+split.
 
 ## Tracking
 

@@ -1,4 +1,4 @@
-"""Train the ORIGINAL SD1.5 LoRA adapter on the curated WikiArt subset (T4 only)."""
+"""Train SD1.5 LoRA from the curated subset, optionally excluding one artist."""
 from __future__ import annotations
 
 import argparse, json, random, shutil, time
@@ -9,6 +9,7 @@ import yaml
 from verifiable_unlearning.data.training_schedule import (
     artist_exposure,
     balanced_artist_schedule,
+    select_training_records,
 )
 from verifiable_unlearning.data.wikiart_subset import sha256_bytes, sha256_file
 
@@ -19,6 +20,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--subset-dir", type=Path, required=True)
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--cache-dir", type=Path, required=True)
+    p.add_argument("--exclude-artist", type=str)
     p.add_argument("--resume", action="store_true")
     return p.parse_args()
 
@@ -49,13 +51,20 @@ def main() -> None:
     if manifest_hash != c["data"]["expected_manifest_sha256"]:
         raise ValueError("Subset manifest hash differs from the audited 1,200-image subset")
     manifest = [json.loads(x) for x in manifest_path.read_text().splitlines()]
-    records = [x for x in manifest if x["split"] == c["data"]["required_split"]]
-    if len(records) != int(c["data"]["expected_records"]): raise ValueError(f"Expected {c['data']['expected_records']} train rows, got {len(records)}")
+    records = select_training_records(
+        manifest,
+        required_split=str(c["data"]["required_split"]),
+        expected_total=int(c["data"]["expected_records"]),
+        exclude_artist=a.exclude_artist,
+    )
     steps = int(c["optimization"]["max_train_steps"])
     schedule = balanced_artist_schedule(records, steps=steps, seed=seed)
     exposure = artist_exposure(records, schedule)
-    if len(exposure) != 10 or set(exposure.values()) != {steps // 10}:
-        raise ValueError(f"Expected equal exposure for all 10 artists, got {exposure}")
+    expected_artists = 9 if a.exclude_artist else 10
+    if len(exposure) != expected_artists or max(exposure.values()) - min(exposure.values()) > 1:
+        raise ValueError(f"Expected balanced exposure for {expected_artists} artists, got {exposure}")
+    if a.exclude_artist and a.exclude_artist in exposure:
+        raise ValueError("Excluded artist appears in the training schedule")
     schedule_hash = sha256_bytes(json.dumps(schedule, separators=(",", ":")).encode("ascii"))
     print(f"Balanced training schedule: {exposure}", flush=True)
     device = torch.device("cuda"); model_id = c["model"]["base_model"]
@@ -93,13 +102,21 @@ def main() -> None:
             print(f"Cache: {i + 1}/{len(records)} checked ({cached_count} reused)", flush=True)
     del vae, text_encoder; torch.cuda.empty_cache()
     print("Cache ready. Beginning LoRA training.", flush=True)
-    start = 0; ckpt = out / "checkpoint.pt"; adapter = out / "original_lora.safetensors"
+    adapter_name = (
+        f"reference_{a.exclude_artist}_lora.safetensors"
+        if a.exclude_artist else "original_lora.safetensors"
+    )
+    start = 0; ckpt = out / "checkpoint.pt"; adapter = out / adapter_name
     previous_metrics: dict[str, Any] = {}
     if a.resume and ckpt.exists():
         if not adapter.is_file():
             raise FileNotFoundError(f"Checkpoint exists but adapter is missing: {adapter}")
         state = torch.load(ckpt, map_location="cpu", weights_only=False)
-        if state.get("schedule_sha256") != schedule_hash or state.get("manifest_sha256") != manifest_hash:
+        if (
+            state.get("schedule_sha256") != schedule_hash
+            or state.get("manifest_sha256") != manifest_hash
+            or state.get("excluded_artist") != a.exclude_artist
+        ):
             raise ValueError("Checkpoint belongs to a different training schedule or dataset")
         set_peft_model_state_dict(unet, load_file(adapter))
         optim.load_state_dict(state["optimizer"])
@@ -144,6 +161,7 @@ def main() -> None:
                 "cuda_rng": torch.cuda.get_rng_state_all(),
                 "schedule_sha256": schedule_hash,
                 "manifest_sha256": manifest_hash,
+                "excluded_artist": a.exclude_artist,
             }, ckpt)
             (out/"training_metrics.json").write_text(json.dumps({
                 "steps_completed": step + 1,
@@ -153,6 +171,8 @@ def main() -> None:
                 "artist_exposure_planned": exposure,
                 "schedule_sha256": schedule_hash,
                 "manifest_sha256": manifest_hash,
+                "excluded_artist": a.exclude_artist,
+                "adapter_sha256": sha256_file(adapter),
             }, indent=2))
         if budget_reached:
             print(f"Run budget reached at step {step + 1}. Resume in a new T4 session.", flush=True)

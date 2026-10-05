@@ -1,0 +1,10 @@
+{
+  "artifact_location": "MyDrive/verifiable-unlearning/checkpoints/original_lora_balanced_v2/original_lora.safetensors",
+  "artist_count": 10,
+  "examples_per_artist": 70,
+  "peak_vram_gib_approx": 2.24,
+  "source": "User-provided screenshot of Colab final verification cell",
+  "status": "colab_run_reported_complete",
+  "steps_completed": 700,
+  "verification_note": "The final notebook cell asserted 700 steps and equal exposure for all ten artists. Adapter hash and generation quality have not yet been verified locally."
+}
