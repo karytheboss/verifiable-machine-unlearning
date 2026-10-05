@@ -210,7 +210,10 @@ def main() -> None:
         with http.open(url, "rb", block_size=8 * 1024 * 1024) as handle:
             parquet = pq.ParquetFile(handle)
             needed = {"image", "artist", "genre", "style"}
-            absent = needed - set(parquet.schema.names)
+            # ``ParquetSchema.names`` contains physical leaf names such as
+            # ``bytes`` and ``path`` for the nested Image field.  The Arrow
+            # schema exposes the logical top-level field named ``image``.
+            absent = needed - set(parquet.schema_arrow.names)
             if absent:
                 raise RuntimeError(f"{shard_path} is missing required columns: {sorted(absent)}")
             for batch in parquet.iter_batches(columns=sorted(needed), batch_size=args.batch_size):
