@@ -1,0 +1,11 @@
+pydantic==2.12.5
+PyYAML==6.0.3
+SQLAlchemy==2.0.48
+streamlit==1.41.1
+numpy==2.4.6
+scipy==1.15.2
+scikit-learn==1.8.0
+Pillow==11.1.0
+pandas==2.2.3
+# Optional tracking dependency. Install when MLflow logging is enabled.
+# mlflow==2.22.0

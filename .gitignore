@@ -1,0 +1,42 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+
+# Local databases and experiment stores
+*.db
+*.sqlite
+*.sqlite3
+mlruns/
+
+# Heavy or private artifacts
+data/images/
+data/cache/
+artifacts/
+checkpoints/
+outputs/
+*.ckpt
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Notebook and OS noise
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Results are allow-listed below.
+results/*
+!results/README.md
+!results/**/*.json
+!results/**/*.csv
+!results/**/*.md
+!results/**/*.webp
+!results/**/*.png
+

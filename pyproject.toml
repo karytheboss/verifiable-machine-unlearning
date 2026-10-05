@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verifiable-machine-unlearning"
+version = "0.1.0"
+description = "Research prototype for verifiable machine unlearning in generative image models"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "numpy==2.4.6",
+  "pydantic==2.12.5",
+  "PyYAML==6.0.3",
+  "scipy==1.15.2",
+  "SQLAlchemy==2.0.48",
+]
+
+[project.optional-dependencies]
+app = ["streamlit==1.41.1"]
+tracking = ["mlflow==2.22.0"]
+dev = [
+  "mypy==1.15.0",
+  "pytest==8.3.5",
+  "ruff==0.9.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["verifiable_unlearning"]

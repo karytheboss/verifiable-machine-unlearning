@@ -1,0 +1,38 @@
+# Colab Runbook
+
+This is the Phase 1 runbook skeleton. Commands and pinned GPU dependencies will
+be finalized with the corresponding scripts so the document never advertises
+untested commands.
+
+## Planned order
+
+1. Run [`notebooks/00_wikiart_label_audit.ipynb`](../notebooks/00_wikiart_label_audit.ipynb)
+   and save the count report to Drive.
+2. Stop for confirmation of the ten artists.
+3. Stream and build the hash-versioned 384px subset once.
+4. Train ORIGINAL and save only the LoRA adapter, config, logs, and hashes.
+5. Train the three references independently on separate Colab accounts.
+6. Run UCE from merged ORIGINAL weights, checkpointing after every revoked set.
+7. Generate deterministic evaluation shards and collect denoising losses.
+8. Download small evidence artifacts for local metric aggregation.
+9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
+
+## Rules for every GPU notebook
+
+- Mount Drive for durable inputs, checkpoints, and outputs.
+- Copy active data to `/content` before training or inference.
+- Start with a short throughput and peak-VRAM benchmark.
+- Use fp16 autocast, fp32 LoRA weights, GradScaler, gradient checkpointing,
+  batch size one, gradient accumulation, and SDPA or xformers.
+- Cache VAE latents and text embeddings to local disk, not system RAM.
+- Reserve shutdown time and never plan a run longer than 60 minutes.
+- Write resumable state frequently and support the script's `--resume` option.
+- Copy final small artifacts and manifests back to Drive and `results/`.
+- Never commit checkpoints, source images, or raw generated corpora.
+
+## Tracking
+
+Set `mlflow_enabled: true` only in Colab after installing the pinned tracking
+extra. Every run must log its dataset/config hashes, source revision, seed,
+benchmark throughput, peak VRAM, checkpoint/resume location, and artifact
+hashes. CPU development intentionally leaves this disabled.

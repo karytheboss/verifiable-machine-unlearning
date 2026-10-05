@@ -1,0 +1,54 @@
+audit:
+  dataset_repo: huggan/wikiart
+  dataset_revision: main
+  minimum_metadata_rows: 140
+  required_usable_images: 120
+
+proposed_artists:
+  - id: vincent-van-gogh
+    canonical_name: Vincent van Gogh
+    accepted_labels: [vincent-van-gogh]
+  - id: pierre-auguste-renoir
+    canonical_name: Pierre-Auguste Renoir
+    accepted_labels: [pierre-auguste-renoir]
+  - id: claude-monet
+    canonical_name: Claude Monet
+    accepted_labels: [claude-monet]
+  - id: salvador-dali
+    canonical_name: Salvador Dali
+    accepted_labels: [salvador-dali]
+  - id: pablo-picasso
+    canonical_name: Pablo Picasso
+    accepted_labels: [pablo-picasso]
+  - id: marc-chagall
+    canonical_name: Marc Chagall
+    accepted_labels: [marc-chagall]
+  - id: henri-matisse
+    canonical_name: Henri Matisse
+    accepted_labels: [henri-matisse]
+  - id: camille-pissarro
+    canonical_name: Camille Pissarro
+    accepted_labels: [camille-pissarro]
+  - id: rembrandt
+    canonical_name: Rembrandt
+    accepted_labels: [rembrandt]
+  - id: paul-cezanne
+    canonical_name: Paul Cezanne
+    accepted_labels: [paul-cezanne]
+
+# These are a review shortlist, not automatic replacements. The count report
+# ranks their actual labels before the team selects a substitute.
+replacement_candidates:
+  - id: ivan-aivazovsky
+    canonical_name: Ivan Aivazovsky
+    accepted_labels: [ivan-aivazovsky]
+  - id: wassily-kandinsky
+    canonical_name: Wassily Kandinsky
+    accepted_labels: [wassily-kandinsky]
+  - id: edvard-munch
+    canonical_name: Edvard Munch
+    accepted_labels: [edvard-munch]
+  - id: gustav-klimt
+    canonical_name: Gustav Klimt
+    accepted_labels: [gustav-klimt]
+

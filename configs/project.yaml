@@ -1,0 +1,35 @@
+project:
+  name: Responsible AI Framework for Verifiable Machine Unlearning
+  mode: replay
+  simulated_consent: true
+  legal_determinations: false
+  claim_complete_erasure: false
+
+storage:
+  database_url: sqlite:///data/project.db
+  mlflow_tracking_uri: file:./mlruns
+  mlflow_enabled: false
+  persist_uploaded_images: false
+
+model_versioning:
+  original_parent_only: true
+  cache_identical_revoked_sets: true
+  require_human_review_for_promotion: true
+
+artists:
+  confirmed: false
+  proposed:
+    - Vincent van Gogh
+    - Pierre-Auguste Renoir
+    - Claude Monet
+    - Salvador Dali
+    - Pablo Picasso
+    - Marc Chagall
+    - Henri Matisse
+    - Camille Pissarro
+    - Rembrandt
+    - Paul Cezanne
+  full_verification_proposed:
+    - Vincent van Gogh
+    - Claude Monet
+    - Salvador Dali
