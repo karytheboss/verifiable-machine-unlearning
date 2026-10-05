@@ -7,4 +7,12 @@ to Drive and `results/`.
 
 The label audit and subset-builder come first. No notebook may download the full
 WikiArt dataset to the local laptop.
+# Colab notebooks
 
+- `00_wikiart_label_audit.ipynb` — metadata-only artist label/count audit.
+- `01_wikiart_subset_build.ipynb` — resumable curated subset builder. It streams
+  source parquet files and stores only the 1,200 selected 384px images and small
+  manifests on Drive.
+
+Do not commit downloaded images, source parquet files, zip archives, or model
+weights to this repository.

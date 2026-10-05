@@ -8,8 +8,17 @@ untested commands.
 
 1. Run [`notebooks/00_wikiart_label_audit.ipynb`](../notebooks/00_wikiart_label_audit.ipynb)
    and save the count report to Drive.
-2. Stop for confirmation of the ten artists.
-3. Stream and build the hash-versioned 384px subset once.
+2. The audited final set is Vincent van Gogh, Pierre-Auguste Renoir, Claude Monet,
+   Salvador Dali, Pablo Picasso, Marc Chagall, Henri Matisse, Camille Pissarro,
+   Rembrandt, and Paul Cezanne. FULL-reference scenarios are Van Gogh, Monet,
+   and Dali.
+3. Run [`notebooks/01_wikiart_subset_build.ipynb`](../notebooks/01_wikiart_subset_build.ipynb).
+   It streams parquet shards, writes only the selected 384px images to
+   `MyDrive/verifiable-unlearning/data/wikiart_subset_v1`, and creates a
+   content-hashed manifest plus `wikiart_curated_subset.zip`. If Colab
+   disconnects, rerun the setup in a fresh runtime and rerun its build cell;
+   the command's `--resume` state on Drive prevents already-selected images
+   from being selected again.
 4. Train ORIGINAL and save only the LoRA adapter, config, logs, and hashes.
 5. Train the three references independently on separate Colab accounts.
 6. Run UCE from merged ORIGINAL weights, checkpointing after every revoked set.
