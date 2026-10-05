@@ -38,7 +38,8 @@ until a teammate executes the corresponding notebook and returns its outputs.
    training steps, because the references must match ORIGINAL's recipe.
 6. Run [`notebooks/07_uce_deltas.ipynb`](../notebooks/07_uce_deltas.ipynb)
    on a T4. Its preflight cell checks that ORIGINAL and all three references
-   completed 700 steps, that their adapters match the recorded SHA-256 hashes,
+   completed 700 steps, that their adapters match any recorded SHA-256 hashes
+   (and captures a clearly marked baseline for older metrics missing that field),
    and that reference recipes and excluded artists are correct. The benchmark
    makes no artifact. The build cell merges ORIGINAL's LoRA, computes each
    revoked set afresh from its immutable cross-attention weights, and saves 10
