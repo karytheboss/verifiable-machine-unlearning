@@ -58,6 +58,12 @@ until a teammate executes the corresponding notebook and returns its outputs.
    claim follows from visually inspecting it. Then generate deterministic
    evaluation shards and collect denoising losses using the separately planned
    evaluation runs.
+   If the ORIGINAL img2img output is nearly identical to the input, run
+   [`notebooks/09_img2img_calibration.ipynb`](../notebooks/09_img2img_calibration.ipynb)
+   before interpreting any img2img comparison. It uses the scikit-image NASA
+   astronaut example (public domain), held on Colab's ephemeral `/content`
+   disk, and tests strengths 0.55, 0.70, and 0.75 using the same fixed seed.
+   The output grids are opt-in evaluation artifacts on Drive, not UI uploads.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

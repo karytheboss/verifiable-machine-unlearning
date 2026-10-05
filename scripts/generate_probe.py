@@ -55,6 +55,10 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--benchmark-only", action="store_true")
     parser.add_argument("--benchmark-report", type=Path)
+    parser.add_argument("--content-image", type=Path)
+    parser.add_argument("--strength", type=float)
+    parser.add_argument("--prompt")
+    parser.add_argument("--img2img-only", action="store_true")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
@@ -93,8 +97,20 @@ def main() -> None:
     resolution = int(config["model"]["resolution"])
     if resolution != 512:
         raise ValueError("This probe is intentionally a 512px generation-path check")
-    fixture = synthetic_content(resolution)
-    prompt = probe_prompt(artists[args.artist])
+    if args.content_image:
+        if not args.content_image.is_file():
+            raise FileNotFoundError(args.content_image)
+        fixture = Image.open(args.content_image).convert("RGB").resize((resolution, resolution), Image.Resampling.LANCZOS)
+        fixture_source = str(args.content_image)
+    else:
+        fixture = synthetic_content(resolution)
+        fixture_source = "synthetic_house_tree_v1"
+    fixture_hash = hashlib.sha256(fixture.tobytes()).hexdigest()
+    prompt = args.prompt or probe_prompt(artists[args.artist])
+    strength = float(args.strength if args.strength is not None else config["model"]["img2img_strength"])
+    if not 0 < strength <= 1:
+        raise ValueError("img2img strength must be in (0, 1]")
+    modes = ("img2img",) if args.img2img_only else ("txt2img", "img2img")
     seed = int(config["run"]["seed"])
     steps = int(config["run"]["benchmark_steps"] if args.benchmark_only else config["run"]["generation_steps"])
     if not args.benchmark_only and args.benchmark_report:
@@ -104,6 +120,7 @@ def main() -> None:
         raise ValueError("Generation needs at least one diffusion step")
     run_identity = hashlib.sha256(json.dumps({
         "config": config, "artist": args.artist, "prompt": prompt, "steps": steps,
+        "fixture_sha256": fixture_hash, "strength": strength, "modes": modes,
         "original_sha256": original_hash,
         "reference_sha256": sha256_file(reference_adapter) if full else None,
         "delta_sha256": sha256_file(delta_path) if not args.benchmark_only else None,
@@ -145,7 +162,7 @@ def main() -> None:
         pipe.set_progress_bar_config(disable=True)
         img_pipe = AutoPipelineForImage2Image.from_pipe(pipe)
         img_pipe.set_progress_bar_config(disable=True)
-        for mode in ("txt2img", "img2img"):
+        for mode in modes:
             target = args.output_dir / f"{args.artist}_{variant.lower()}_{mode}.webp"
             sidecar = target.with_suffix(".json")
             if args.resume and target.is_file() and not args.benchmark_only:
@@ -167,7 +184,7 @@ def main() -> None:
                     if mode == "txt2img":
                         image = pipe(**kwargs, height=resolution, width=resolution).images[0]
                     else:
-                        image = img_pipe(**kwargs, image=fixture, strength=float(config["model"]["img2img_strength"])).images[0]
+                        image = img_pipe(**kwargs, image=fixture, strength=strength).images[0]
                 elapsed = time.monotonic() - call_started
                 benchmark_times.append(elapsed)
                 if not args.benchmark_only:
@@ -189,27 +206,32 @@ def main() -> None:
     if args.benchmark_only:
         # Conservative factor of two for subsequent model variants and I/O.
         per_step = max(benchmark_times) / steps
-        recommended = min(int(config["run"]["generation_steps"]), max(4, math.floor(40*60 / (len(names)*2*per_step*2))))
-        benchmark_report = {"artist": args.artist, "benchmark_steps": steps, "mode_seconds": benchmark_times, "peak_vram_gib": peak, "recommended_steps": recommended, "note": "Synthetic 512px content fixture; no evaluation images saved."}
+        recommended = min(int(config["run"]["generation_steps"]), max(4, math.floor(40*60 / (len(names)*len(modes)*per_step*2))))
+        benchmark_report = {"artist": args.artist, "benchmark_steps": steps, "mode_seconds": benchmark_times, "peak_vram_gib": peak, "recommended_steps": recommended, "content_source": fixture_source, "note": "No evaluation images saved."}
         (args.output_dir / "benchmark.json").write_text(json.dumps(benchmark_report, indent=2))
         print(json.dumps(benchmark_report, indent=2), flush=True)
         return
-    grid = Image.new("RGB", (resolution*len(names), resolution*2+36), "white")
+    columns = len(names) + (1 if args.img2img_only else 0)
+    grid = Image.new("RGB", (resolution*columns, resolution*len(modes)+36), "white")
     draw = ImageDraw.Draw(grid)
+    offset = 1 if args.img2img_only else 0
+    if args.img2img_only:
+        draw.text((10, 10), "INPUT", fill="black")
+        grid.paste(fixture, (0, 36))
     for column, variant in enumerate(names):
-        draw.text((column*resolution+10, 10), variant, fill="black")
-        for row, mode in enumerate(("txt2img", "img2img")):
-            grid.paste(images[(variant, mode)], (column*resolution, 36+row*resolution))
+        draw.text(((column+offset)*resolution+10, 10), variant, fill="black")
+        for row, mode in enumerate(modes):
+            grid.paste(images[(variant, mode)], ((column+offset)*resolution, 36+row*resolution))
     grid_path = args.output_dir / f"{args.artist}_comparison_grid.webp"
     grid.save(grid_path, format="WEBP", quality=int(config["output"]["webp_quality"]), method=6)
     manifest = {
         "artist": args.artist, "verification_level": "FULL" if full else "PARTIAL",
         "status": "generation_probe_only", "prompt": prompt, "seed": seed, "steps": steps,
-        "strength": config["model"]["img2img_strength"], "resolution": resolution,
+        "strength": strength, "resolution": resolution,
         "original_adapter_sha256": original_hash,
         "reference_adapter_sha256": sha256_file(reference_adapter) if full else None,
         "uce_delta_sha256": sha256_file(delta_path),
-        "content_fixture": "synthetic_house_tree_v1", "outputs": records,
+        "content_fixture": fixture_source, "content_pixels_sha256": fixture_hash, "outputs": records,
         "grid": grid_path.name, "grid_sha256": sha256_file(grid_path),
         "peak_vram_gib": peak, "wall_seconds": time.monotonic() - started,
         "note": "No style-removal, retention, or content-preservation metric is established by this probe.",

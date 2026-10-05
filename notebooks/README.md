@@ -17,6 +17,10 @@
 - `08_generation_probe.ipynb` — small paired Van Gogh generation probe at
   512px (ORIGINAL, UCE, REFERENCE; txt2img and img2img). Its synthetic content
   fixture checks the path and creates a visual grid, not a style-removal score.
+- `09_img2img_calibration.ipynb` — follows up the weak synthetic-fixture
+  img2img response with a public-domain NASA astronaut photo, comparing three
+  strengths within the planned UI slider range. Still a diagnostic, not a
+  forgetting metric.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.
