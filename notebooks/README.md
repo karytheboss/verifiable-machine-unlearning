@@ -14,6 +14,9 @@
 - `07_uce_deltas.ipynb` — checks ORIGINAL and the three references, benchmarks
   UCE on the T4, then saves resumable cross-attention deltas for ten singleton
   revoked sets and two multi-artist sets. The deltas are not verification results.
+- `08_generation_probe.ipynb` — small paired Van Gogh generation probe at
+  512px (ORIGINAL, UCE, REFERENCE; txt2img and img2img). Its synthetic content
+  fixture checks the path and creates a visual grid, not a style-removal score.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

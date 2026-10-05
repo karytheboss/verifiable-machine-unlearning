@@ -47,7 +47,17 @@ until a teammate executes the corresponding notebook and returns its outputs.
    Run the same build cell with `--resume` after a disconnect; no references are
    used in the edit itself. These artifacts are **unverified** until generation
    and metric evaluation are complete.
-7. Generate deterministic evaluation shards and collect denoising losses.
+7. First run [`notebooks/08_generation_probe.ipynb`](../notebooks/08_generation_probe.ipynb)
+   in a fresh T4 runtime. It copies only the small ORIGINAL, Van Gogh REFERENCE,
+   and Van Gogh UCE artifacts from Drive to `/content`, benchmarks a four-step
+   512px txt2img/img2img pair, then makes six paired outputs with a fixed seed.
+   The synthetic house/tree fixture is rights-clear but not a substitute for
+   real content-image evaluation. Outputs are compressed WebP files and a grid
+   under `MyDrive/verifiable-unlearning/results/generation_probe/vincent-van-gogh`.
+   This probe checks model loading and delta application only; no forgetting
+   claim follows from visually inspecting it. Then generate deterministic
+   evaluation shards and collect denoising losses using the separately planned
+   evaluation runs.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 
