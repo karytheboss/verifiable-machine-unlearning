@@ -11,7 +11,7 @@ model:
   safety_checker: disabled_for_research_dataset
 
 data:
-  subset_manifest: subset/manifest.jsonl
+  subset_manifest: manifest.jsonl
   required_split: artist_train
   expected_records: 1000
 

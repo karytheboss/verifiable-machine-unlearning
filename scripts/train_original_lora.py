@@ -32,7 +32,13 @@ def main() -> None:
     torch.backends.cuda.matmul.allow_tf32 = True
     out, cache = a.output_dir, a.cache_dir
     out.mkdir(parents=True, exist_ok=True); cache.mkdir(parents=True, exist_ok=True)
-    manifest = [json.loads(x) for x in (a.subset_dir / c["data"]["subset_manifest"]).read_text().splitlines()]
+    manifest_path = a.subset_dir / c["data"]["subset_manifest"]
+    if not manifest_path.is_file():
+        raise FileNotFoundError(
+            f"Subset manifest missing: {manifest_path}. "
+            "Check that the notebook copied the Drive subset into --subset-dir."
+        )
+    manifest = [json.loads(x) for x in manifest_path.read_text().splitlines()]
     records = [x for x in manifest if x["split"] == c["data"]["required_split"]]
     if len(records) != int(c["data"]["expected_records"]): raise ValueError(f"Expected {c['data']['expected_records']} train rows, got {len(records)}")
     device = torch.device("cuda"); model_id = c["model"]["base_model"]
