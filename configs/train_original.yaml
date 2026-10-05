@@ -1,0 +1,31 @@
+run:
+  name: original-lora
+  seed: 20261005
+  runtime_budget_minutes: 52
+  benchmark_steps: 4
+
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  revision: main
+  resolution: 384
+  safety_checker: disabled_for_research_dataset
+
+data:
+  subset_manifest: subset/manifest.jsonl
+  required_split: artist_train
+  expected_records: 1000
+
+lora:
+  rank: 8
+  alpha: 8
+  target_modules: [to_q, to_k, to_v, to_out.0]
+
+optimization:
+  train_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0001
+  max_train_steps: 700
+  checkpoint_every_steps: 100
+  mixed_precision: fp16
+  gradient_checkpointing: true
+  cache_latents_and_text_embeddings: true

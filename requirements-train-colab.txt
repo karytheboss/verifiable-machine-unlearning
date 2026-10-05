@@ -1,0 +1,5 @@
+# Pinned GPU-stage additions for the ORIGINAL/REFERENCE LoRA runs.
+# The notebook installs this after requirements-colab.txt in a fresh T4 runtime.
+accelerate==1.15.0
+peft==0.21.2
+safetensors==0.8.0
