@@ -1,0 +1,13 @@
+run:
+  max_minutes: 50
+  seed: 20261005
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+uce:
+  erase_scale: 1.0
+  preserve_scale: 1.0
+  regularization: 0.5
+  projections: [attn2.to_k, attn2.to_v]
+evaluation_revoked_sets:
+  - [claude-monet, pierre-auguste-renoir]
+  - [vincent-van-gogh, claude-monet, salvador-dali]

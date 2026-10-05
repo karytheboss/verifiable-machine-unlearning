@@ -36,7 +36,16 @@ until a teammate executes the corresponding notebook and returns its outputs.
    must add their own read-only `GITHUB_TOKEN` secret in their Colab accounts.
    The benchmark checks session feasibility; it does not change the total
    training steps, because the references must match ORIGINAL's recipe.
-6. Run UCE from merged ORIGINAL weights, checkpointing after every revoked set.
+6. Run [`notebooks/07_uce_deltas.ipynb`](../notebooks/07_uce_deltas.ipynb)
+   on a T4. Its preflight cell checks that ORIGINAL and all three references
+   completed 700 steps, that their adapters match the recorded SHA-256 hashes,
+   and that reference recipes and excluded artists are correct. The benchmark
+   makes no artifact. The build cell merges ORIGINAL's LoRA, computes each
+   revoked set afresh from its immutable cross-attention weights, and saves 10
+   single-artist plus two multi-artist deltas under `MyDrive/verifiable-unlearning/uce_deltas`.
+   Run the same build cell with `--resume` after a disconnect; no references are
+   used in the edit itself. These artifacts are **unverified** until generation
+   and metric evaluation are complete.
 7. Generate deterministic evaluation shards and collect denoising losses.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
