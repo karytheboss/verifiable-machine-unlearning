@@ -1,8 +1,10 @@
-# Phase 2 metadata-only audit dependencies. All versions are pinned.
-huggingface_hub==0.28.1
-fsspec==2025.2.0
-pyarrow==19.0.1
+# Phase 2 metadata-only audit dependencies.  These pins deliberately match
+# the managed Google Colab runtime (which includes recent Diffusers,
+# Transformers, Datasets, gcsfs, and BigFrames packages).  Older pins caused
+# pip to downgrade their shared dependencies and emit resolver conflicts.
+huggingface_hub==1.5.0
+fsspec==2025.12.0
+pyarrow==23.0.1
 PyYAML==6.0.3
 
 # Later GPU-stage dependencies are added with their tested scripts/notebooks.
-
