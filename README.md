@@ -12,12 +12,13 @@ and non-commercial experimentation.
 The local development path is CPU-only. Heavy diffusion training, UCE editing,
 and image generation will run through resumable Google Colab notebooks.
 
-The first Colab deliverable is a metadata-only artist-label audit. It reads the
-WikiArt parquet `artist` column, writes only a JSON count report, and must finish
-before the team confirms the final artist list or downloads subset images.
+The WikiArt metadata audit and 1,200-image curated subset have completed on
+Colab. The subset is stored in the team's Drive, not in this repository.
 
 ## Current status
 
-Phase 1 foundation: domain rules, database schema, audit integrity, CPU stubs,
-SQLite-backed reviewed promotion, optional MLflow integration, and tests. No
-WikiArt images or model checkpoints are stored in this repository.
+Phase 1 foundation is CPU-tested. The next GPU stage is the balanced ORIGINAL
+LoRA run in [`notebooks/03_train_original_lora.ipynb`](notebooks/03_train_original_lora.ipynb).
+The earlier trainer read only the first 700 artist-grouped manifest rows and
+must not be used as the ten-artist ORIGINAL. No WikiArt images or model
+checkpoints are stored in this repository.

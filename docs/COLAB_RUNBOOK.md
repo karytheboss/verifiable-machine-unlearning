@@ -1,8 +1,7 @@
 # Colab Runbook
 
-This is the Phase 1 runbook skeleton. Commands and pinned GPU dependencies will
-be finalized with the corresponding scripts so the document never advertises
-untested commands.
+This runbook tracks the runnable Colab stages. GPU outcomes remain unverified
+until a teammate executes the corresponding notebook and returns its outputs.
 
 ## Planned order
 
@@ -19,7 +18,14 @@ untested commands.
    disconnects, rerun the setup in a fresh runtime and rerun its build cell;
    the command's `--resume` state on Drive prevents already-selected images
    from being selected again.
-4. Train ORIGINAL and save only the LoRA adapter, config, logs, and hashes.
+4. Run [`notebooks/03_train_original_lora.ipynb`](../notebooks/03_train_original_lora.ipynb)
+   in a fresh T4 runtime. Its benchmark caps the step count, and its balanced
+   schedule samples every artist equally. The effective config, adapter,
+   checkpoint, and metrics are stored in
+   `MyDrive/verifiable-unlearning/checkpoints/original_lora_balanced_v2`.
+   A prior `original_lora` run used the first 700 artist-grouped manifest rows;
+   it omitted three artists and must not be used as ORIGINAL. The v2 directory
+   intentionally leaves that older artifact untouched.
 5. Train the three references independently on separate Colab accounts.
 6. Run UCE from merged ORIGINAL weights, checkpointing after every revoked set.
 7. Generate deterministic evaluation shards and collect denoising losses.

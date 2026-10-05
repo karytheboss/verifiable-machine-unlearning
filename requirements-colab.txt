@@ -3,7 +3,7 @@
 # Transformers, Datasets, gcsfs, and BigFrames packages).  Older pins caused
 # pip to downgrade their shared dependencies and emit resolver conflicts.
 # Diffusers 0.40 in the managed Colab runtime requires Hub >= 1.23.
-huggingface_hub>=1.23,<2
+huggingface_hub==1.33.0
 fsspec==2025.12.0
 pyarrow==23.0.1
 PyYAML==6.0.3

@@ -6,6 +6,12 @@ from pathlib import Path
 from typing import Any
 import yaml
 
+from verifiable_unlearning.data.training_schedule import (
+    artist_exposure,
+    balanced_artist_schedule,
+)
+from verifiable_unlearning.data.wikiart_subset import sha256_bytes, sha256_file
+
 
 def args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
@@ -19,6 +25,7 @@ def args() -> argparse.Namespace:
 
 def main() -> None:
     a = args()
+    run_started = time.time()
     import torch
     from PIL import Image
     from diffusers import AutoencoderKL, DDPMScheduler, UNet2DConditionModel
@@ -38,9 +45,19 @@ def main() -> None:
             f"Subset manifest missing: {manifest_path}. "
             "Check that the notebook copied the Drive subset into --subset-dir."
         )
+    manifest_hash = sha256_file(manifest_path)
+    if manifest_hash != c["data"]["expected_manifest_sha256"]:
+        raise ValueError("Subset manifest hash differs from the audited 1,200-image subset")
     manifest = [json.loads(x) for x in manifest_path.read_text().splitlines()]
     records = [x for x in manifest if x["split"] == c["data"]["required_split"]]
     if len(records) != int(c["data"]["expected_records"]): raise ValueError(f"Expected {c['data']['expected_records']} train rows, got {len(records)}")
+    steps = int(c["optimization"]["max_train_steps"])
+    schedule = balanced_artist_schedule(records, steps=steps, seed=seed)
+    exposure = artist_exposure(records, schedule)
+    if len(exposure) != 10 or set(exposure.values()) != {steps // 10}:
+        raise ValueError(f"Expected equal exposure for all 10 artists, got {exposure}")
+    schedule_hash = sha256_bytes(json.dumps(schedule, separators=(",", ":")).encode("ascii"))
+    print(f"Balanced training schedule: {exposure}", flush=True)
     device = torch.device("cuda"); model_id = c["model"]["base_model"]
     tokenizer = CLIPTokenizer.from_pretrained(model_id, subfolder="tokenizer")
     text_encoder = CLIPTextModel.from_pretrained(model_id, subfolder="text_encoder", torch_dtype=torch.float16).to(device).eval()
@@ -69,7 +86,7 @@ def main() -> None:
         pixels = torch.from_numpy(__import__("numpy").asarray(image).copy()).permute(2,0,1).float().div(127.5).sub(1).unsqueeze(0).to(device, torch.float16)
         tokens = tokenizer(r["caption"], padding="max_length", max_length=tokenizer.model_max_length, truncation=True, return_tensors="pt").input_ids.to(device)
         with torch.no_grad():
-            latent = vae.encode(pixels).latent_dist.sample().mul_(vae.config.scaling_factor).cpu()
+            latent = vae.encode(pixels).latent_dist.mode().mul_(vae.config.scaling_factor).cpu()
             embed = text_encoder(tokens)[0].cpu()
         torch.save({"latents": latent, "embeds": embed}, cp)
         if (i + 1) % 100 == 0:
@@ -77,13 +94,32 @@ def main() -> None:
     del vae, text_encoder; torch.cuda.empty_cache()
     print("Cache ready. Beginning LoRA training.", flush=True)
     start = 0; ckpt = out / "checkpoint.pt"; adapter = out / "original_lora.safetensors"
+    previous_metrics: dict[str, Any] = {}
     if a.resume and ckpt.exists():
-        state = torch.load(ckpt, map_location="cpu", weights_only=False); set_peft_model_state_dict(unet, load_file(adapter)); optim.load_state_dict(state["optimizer"]); start=int(state["step"])
-    steps, accum = int(c["optimization"]["max_train_steps"]), int(c["optimization"]["gradient_accumulation_steps"])
-    checkpoint_every = int(c["optimization"]["checkpoint_every_steps"]); history=[]; started=time.time()
+        if not adapter.is_file():
+            raise FileNotFoundError(f"Checkpoint exists but adapter is missing: {adapter}")
+        state = torch.load(ckpt, map_location="cpu", weights_only=False)
+        if state.get("schedule_sha256") != schedule_hash or state.get("manifest_sha256") != manifest_hash:
+            raise ValueError("Checkpoint belongs to a different training schedule or dataset")
+        set_peft_model_state_dict(unet, load_file(adapter))
+        optim.load_state_dict(state["optimizer"])
+        scaler.load_state_dict(state["scaler"])
+        torch.set_rng_state(state["torch_rng"])
+        torch.cuda.set_rng_state_all(state["cuda_rng"])
+        start = int(state["step"])
+        metrics_path = out / "training_metrics.json"
+        if metrics_path.is_file():
+            previous_metrics = json.loads(metrics_path.read_text())
+    accum = int(c["optimization"]["gradient_accumulation_steps"])
+    checkpoint_every = int(c["optimization"]["checkpoint_every_steps"])
+    history = list(previous_metrics.get("loss_history", []))
+    prior_wall_seconds = float(previous_metrics.get("wall_seconds", 0.0))
+    started = time.time()
+    budget_seconds = (int(c["run"]["runtime_budget_minutes"]) - 2) * 60
     print(f"Training from step {start + 1} to {steps}; checkpoint every {checkpoint_every} steps.", flush=True)
+    print("The first backward pass can take longer than later steps.", flush=True)
     for step in range(start, steps):
-        sample = torch.load(cache / f"{step % len(records):04d}.pt", map_location="cpu", weights_only=True)
+        sample = torch.load(cache / f"{schedule[step]:04d}.pt", map_location="cpu", weights_only=True)
         latents, embeds = sample["latents"].to(device, torch.float16), sample["embeds"].to(device, torch.float16)
         noise=torch.randn_like(latents); t=torch.randint(0, noise_scheduler.config.num_train_timesteps, (1,), device=device).long(); noisy=noise_scheduler.add_noise(latents, noise, t)
         with torch.autocast("cuda", dtype=torch.float16): loss=torch.nn.functional.mse_loss(unet(noisy,t,embeds).sample.float(), noise.float()) / accum
@@ -97,10 +133,30 @@ def main() -> None:
             history.append({"step": step + 1, "loss": current_loss})
             elapsed = time.time() - started
             print(f"Step {step + 1}/{steps}: loss={current_loss:.4f}, elapsed={elapsed / 60:.1f} min", flush=True)
-        if (step+1) % checkpoint_every == 0 or step+1 == steps:
+        budget_reached = time.time() - run_started >= budget_seconds and (step + 1) % accum == 0
+        if (step+1) % checkpoint_every == 0 or step+1 == steps or budget_reached:
             save_file({k:v.detach().cpu().contiguous() for k,v in get_peft_model_state_dict(unet).items()}, adapter)
-            torch.save({"step":step+1,"optimizer":optim.state_dict()}, ckpt)
-            (out/"training_metrics.json").write_text(json.dumps({"steps_completed":step+1,"wall_seconds":time.time()-started,"loss_history":history,"peak_vram_gib":torch.cuda.max_memory_allocated()/1024**3},indent=2))
+            torch.save({
+                "step": step + 1,
+                "optimizer": optim.state_dict(),
+                "scaler": scaler.state_dict(),
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state_all(),
+                "schedule_sha256": schedule_hash,
+                "manifest_sha256": manifest_hash,
+            }, ckpt)
+            (out/"training_metrics.json").write_text(json.dumps({
+                "steps_completed": step + 1,
+                "wall_seconds": prior_wall_seconds + time.time() - started,
+                "loss_history": history,
+                "peak_vram_gib": torch.cuda.max_memory_allocated() / 1024**3,
+                "artist_exposure_planned": exposure,
+                "schedule_sha256": schedule_hash,
+                "manifest_sha256": manifest_hash,
+            }, indent=2))
+        if budget_reached:
+            print(f"Run budget reached at step {step + 1}. Resume in a new T4 session.", flush=True)
+            return
     shutil.copy2(a.config, out/"train_config.yaml")
     print(f"Completed {steps} steps. Adapter: {adapter}")
 

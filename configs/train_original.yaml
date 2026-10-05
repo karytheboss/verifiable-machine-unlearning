@@ -1,5 +1,5 @@
 run:
-  name: original-lora
+  name: original-lora-balanced-v2
   seed: 20261005
   runtime_budget_minutes: 52
   benchmark_steps: 4
@@ -14,6 +14,7 @@ data:
   subset_manifest: manifest.jsonl
   required_split: artist_train
   expected_records: 1000
+  expected_manifest_sha256: 82741911b2be572d63c2cd9cbd6243a6df1e4e7b3bc4c72d6631a543d09680ce
 
 lora:
   rank: 8

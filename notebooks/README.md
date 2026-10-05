@@ -13,6 +13,10 @@ WikiArt dataset to the local laptop.
 - `01_wikiart_subset_build.ipynb` — resumable curated subset builder. It streams
   source parquet files and stores only the 1,200 selected 384px images and small
   manifests on Drive.
+- `02_original_lora_benchmark.ipynb` — short synthetic T4 benchmark.
+- `03_train_original_lora.ipynb` — corrected artist-balanced ORIGINAL LoRA run.
+  Use its `original_lora_balanced_v2` Drive output; earlier `original_lora`
+  outputs omit three artists because of grouped manifest order.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.
