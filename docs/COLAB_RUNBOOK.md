@@ -17,6 +17,14 @@ untested commands.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 
+## Private repository access
+
+The notebooks clone this private repository. Before running a notebook, create a
+fine-grained GitHub personal access token that has **Contents: Read** access only
+to `karytheboss/verifiable-machine-unlearning`. Store it in Colab's Secrets panel
+under the name `GITHUB_TOKEN`, enable notebook access for that secret, and never
+paste it into a notebook cell, source file, or chat message.
+
 ## Rules for every GPU notebook
 
 - Mount Drive for durable inputs, checkpoints, and outputs.
