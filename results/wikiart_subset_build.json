@@ -1,0 +1,13 @@
+{
+  "artifact": "wikiart_curated_subset.zip",
+  "archive_sha256": "11b4dbe02cc37c1816b6111d700e232ce59341465349e93dd983e08305e86267",
+  "full_verification_artists": [
+    "vincent-van-gogh",
+    "claude-monet",
+    "salvador-dali"
+  ],
+  "manifest_sha256": "82741911b2be572d63c2cd9cbd6243a6df1e4e7b3bc4c72d6631a543d09680ce",
+  "record_count": 1200,
+  "source": "Google Colab subset build, user-provided output",
+  "status": "verified"
+}

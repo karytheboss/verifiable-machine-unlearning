@@ -17,7 +17,7 @@ model_versioning:
   require_human_review_for_promotion: true
 
 artists:
-  confirmed: false
+  confirmed: true
   proposed:
     - Vincent van Gogh
     - Pierre-Auguste Renoir
