@@ -56,9 +56,15 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda")
     noise_scheduler = DDPMScheduler.from_pretrained(model_id, subfolder="scheduler")
     # Cache frozen VAE latents and text embeddings once on local /content disk.
+    print(f"Preparing {len(records)} cached training examples on local disk...", flush=True)
+    cached_count = 0
     for i, r in enumerate(records):
         cp = cache / f"{i:04d}.pt"
-        if cp.exists(): continue
+        if cp.exists():
+            cached_count += 1
+            if (i + 1) % 100 == 0:
+                print(f"Cache: {i + 1}/{len(records)} checked ({cached_count} reused)", flush=True)
+            continue
         image = Image.open(a.subset_dir / r["image_path"]).convert("RGB")
         pixels = torch.from_numpy(__import__("numpy").asarray(image).copy()).permute(2,0,1).float().div(127.5).sub(1).unsqueeze(0).to(device, torch.float16)
         tokens = tokenizer(r["caption"], padding="max_length", max_length=tokenizer.model_max_length, truncation=True, return_tensors="pt").input_ids.to(device)
@@ -66,21 +72,31 @@ def main() -> None:
             latent = vae.encode(pixels).latent_dist.sample().mul_(vae.config.scaling_factor).cpu()
             embed = text_encoder(tokens)[0].cpu()
         torch.save({"latents": latent, "embeds": embed}, cp)
+        if (i + 1) % 100 == 0:
+            print(f"Cache: {i + 1}/{len(records)} checked ({cached_count} reused)", flush=True)
     del vae, text_encoder; torch.cuda.empty_cache()
+    print("Cache ready. Beginning LoRA training.", flush=True)
     start = 0; ckpt = out / "checkpoint.pt"; adapter = out / "original_lora.safetensors"
     if a.resume and ckpt.exists():
         state = torch.load(ckpt, map_location="cpu", weights_only=False); set_peft_model_state_dict(unet, load_file(adapter)); optim.load_state_dict(state["optimizer"]); start=int(state["step"])
     steps, accum = int(c["optimization"]["max_train_steps"]), int(c["optimization"]["gradient_accumulation_steps"])
     checkpoint_every = int(c["optimization"]["checkpoint_every_steps"]); history=[]; started=time.time()
+    print(f"Training from step {start + 1} to {steps}; checkpoint every {checkpoint_every} steps.", flush=True)
     for step in range(start, steps):
         sample = torch.load(cache / f"{step % len(records):04d}.pt", map_location="cpu", weights_only=True)
         latents, embeds = sample["latents"].to(device, torch.float16), sample["embeds"].to(device, torch.float16)
         noise=torch.randn_like(latents); t=torch.randint(0, noise_scheduler.config.num_train_timesteps, (1,), device=device).long(); noisy=noise_scheduler.add_noise(latents, noise, t)
         with torch.autocast("cuda", dtype=torch.float16): loss=torch.nn.functional.mse_loss(unet(noisy,t,embeds).sample.float(), noise.float()) / accum
         scaler.scale(loss).backward()
+        if step == start:
+            print(f"First backward pass completed in {time.time() - started:.1f}s.", flush=True)
         if (step+1) % accum == 0:
             scaler.unscale_(optim); torch.nn.utils.clip_grad_norm_(trainable, 1.0); scaler.step(optim); scaler.update(); optim.zero_grad(set_to_none=True)
-        if (step+1) % 25 == 0: history.append({"step":step+1,"loss":float(loss.item()*accum)})
+        if (step+1) % 25 == 0:
+            current_loss = float(loss.item() * accum)
+            history.append({"step": step + 1, "loss": current_loss})
+            elapsed = time.time() - started
+            print(f"Step {step + 1}/{steps}: loss={current_loss:.4f}, elapsed={elapsed / 60:.1f} min", flush=True)
         if (step+1) % checkpoint_every == 0 or step+1 == steps:
             save_file({k:v.detach().cpu().contiguous() for k,v in get_peft_model_state_dict(unet).items()}, adapter)
             torch.save({"step":step+1,"optimizer":optim.state_dict()}, ckpt)
