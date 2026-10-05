@@ -21,6 +21,9 @@
   img2img response with a public-domain NASA astronaut photo, comparing three
   strengths within the planned UI slider range. Still a diagnostic, not a
   forgetting metric.
+- `10_calibration_metrics_cpu.ipynb` — CPU-only exploratory CLIP style-prompt
+  margin and DINOv2 content similarity for those three strengths. One image per
+  cell is not a statistically valid verification result.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

@@ -64,6 +64,12 @@ until a teammate executes the corresponding notebook and returns its outputs.
    astronaut example (public domain), held on Colab's ephemeral `/content`
    disk, and tests strengths 0.55, 0.70, and 0.75 using the same fixed seed.
    The output grids are opt-in evaluation artifacts on Drive, not UI uploads.
+   Run [`notebooks/10_calibration_metrics_cpu.ipynb`](../notebooks/10_calibration_metrics_cpu.ipynb)
+   in a fresh **CPU** Colab runtime to compute exploratory CLIP and DINOv2
+   diagnostics for the nine saved calibration outputs. The script checks every
+   output hash and paired run fields before scoring. Its n=1-per-cell results
+   are not the formal artist classifier, retention evaluation, membership
+   inference, or a human-review decision.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

@@ -10,8 +10,12 @@
 - Small-sample FID is noisy. Reports emphasize KID, uncertainty, and sample counts.
 - Loss-based membership inference is an approximate proxy, not definitive evidence.
 - Closely related styles may cause collateral damage or classifier confusion.
+- A visually different UCE output may also have damaged content. In the initial
+  Van Gogh astronaut calibration, strengths 0.70 and 0.75 visibly lost the
+  subject's face under UCE; 0.55 is only a provisional candidate pending
+  quantitative content and style checks. Single-image grids are diagnostic,
+  not evidence of reliable forgetting or content retention.
 - Free Colab T4 sessions can disconnect, change environments, or exhaust quota.
 - REPLAY mode uses precomputed results and cannot generate from arbitrary uploads.
 - The WikiArt subset may contain nudity. Research runs disable the default safety
   checker to avoid silent black images; access and presentation still require care.
-
