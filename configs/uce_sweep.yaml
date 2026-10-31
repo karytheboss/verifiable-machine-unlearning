@@ -1,0 +1,18 @@
+target_artist: vincent-van-gogh
+candidates:
+  weak:
+    erase_scale: 0.25
+    preserve_scale: 1.0
+    regularization: 1.0
+  moderate:
+    erase_scale: 0.5
+    preserve_scale: 1.0
+    regularization: 1.0
+  preserve-heavy:
+    erase_scale: 0.25
+    preserve_scale: 2.0
+    regularization: 1.0
+  balanced:
+    erase_scale: 0.5
+    preserve_scale: 2.0
+    regularization: 1.0

@@ -91,6 +91,15 @@ until a teammate executes the corresponding notebook and returns its outputs.
    simultaneous notebooks at the same artist directory. The benchmark sets a
    per-session task cap, and the generation cell checkpoints every output so a
    fresh runtime can resume safely.
+   **Pilot correction:** the first Van Gogh run completed, but its UNLEARNED
+   target txt2img preview was nearly gray and failed visual sanity. Preserve
+   that directory as rejected-pilot evidence and do not run the other artists
+   with the current UCE parameters. Run
+   [`notebooks/13_uce_strength_sweep.ipynb`](../notebooks/13_uce_strength_sweep.ipynb)
+   instead. It uses a tuning-only seed/prompt and four isolated UCE settings;
+   none of its 24 outputs enter final metrics. After quantitative and human
+   selection, recompute all deltas from ORIGINAL and generate a new versioned
+   formal corpus rather than overwriting the pilot.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

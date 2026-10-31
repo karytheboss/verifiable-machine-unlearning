@@ -30,6 +30,9 @@
 - `12_evaluation_scenario.ipynb` — parameterized, independent T4 run for one
   revoked artist. It produces 52 FULL or 40 PARTIAL hash-tracked outputs and a
   preview; run once per artist, changing only `TARGET_ARTIST`.
+- `13_uce_strength_sweep.ipynb` — tuning-only Van Gogh comparison of four
+  weaker/preservation-heavy UCE settings after the first formal pilot failed
+  visual sanity. Its 24 images are excluded from the final evaluation corpus.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

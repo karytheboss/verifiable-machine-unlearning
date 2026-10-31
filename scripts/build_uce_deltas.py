@@ -43,6 +43,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--benchmark-only", action="store_true")
+    parser.add_argument("--only-artist")
     args = parser.parse_args()
 
     import torch
@@ -63,6 +64,10 @@ def main() -> None:
         raise ValueError("UCE base model must match ORIGINAL training")
     artists = {item["id"]: item["canonical_name"] for item in artists_config["artists"]}
     sets = planned_sets(list(artists), config["evaluation_revoked_sets"])
+    if args.only_artist:
+        if args.only_artist not in artists:
+            raise ValueError(f"Unknown --only-artist: {args.only_artist}")
+        sets = [(args.only_artist,)]
     adapter_hash = sha256_file(args.adapter)
     configuration_hash = hashlib.sha256(
         json.dumps({"uce": config, "artists": artists_config, "original_training": train_config}, sort_keys=True).encode()

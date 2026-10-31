@@ -1,0 +1,16 @@
+{
+  "status": "pilot_rejected_visual_sanity",
+  "source": "User-provided preview from notebooks/12_evaluation_scenario.ipynb",
+  "target_artist": "vincent-van-gogh",
+  "generated_images": 52,
+  "verification_level": "FULL",
+  "observations": [
+    "The UNLEARNED target txt2img preview is nearly gray and visually degenerate.",
+    "The UNLEARNED astronaut img2img preview remains recognizable but changes facial content substantially.",
+    "ORIGINAL and REFERENCE previews remain strongly Van-Gogh-like for the sampled target prompt."
+  ],
+  "decision": "DO_NOT_RUN_REMAINING_SCENARIOS_WITH_THIS_UCE_CONFIGURATION",
+  "promotion_allowed": false,
+  "next_action": "Run a preregistered four-candidate UCE strength/preservation sweep, select with visual sanity plus CLIP/DINO diagnostics, then recompute all singleton deltas from ORIGINAL.",
+  "note": "This visual pilot is not a formal metric result. The 52 outputs remain preserved on Drive as rejected-pilot evidence and are excluded from the final evaluation corpus."
+}

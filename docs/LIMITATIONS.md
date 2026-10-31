@@ -15,6 +15,11 @@
   subject's face under UCE; 0.55 is only a provisional candidate pending
   quantitative content and style checks. Single-image grids are diagnostic,
   not evidence of reliable forgetting or content retention.
+- The first 52-image Van Gogh formal-generation attempt is retained as a
+  rejected pilot: its current-default UCE txt2img preview was nearly gray and
+  failed the product's meaningful-output sanity requirement. Those images are
+  excluded from final metrics. UCE strength/preservation settings must be
+  frozen from a separate tuning-only prompt and seed before new formal runs.
 - Free Colab T4 sessions can disconnect, change environments, or exhaust quota.
 - REPLAY mode uses precomputed results and cannot generate from arbitrary uploads.
 - The WikiArt subset may contain nudity. Research runs disable the default safety
