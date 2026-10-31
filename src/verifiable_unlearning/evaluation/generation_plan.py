@@ -17,16 +17,18 @@ def scenario_tasks(
     seeds: Sequence[int], target_templates: Sequence[Mapping[str, str]],
     content_images: Sequence[Mapping[str, str]], retention_template: Mapping[str, str],
     retained_ids: Sequence[str], retention_seeds: Sequence[int] | None = None,
+    pilot: bool = False,
 ) -> list[dict[str, object]]:
     """Create aligned target/content/retention tasks for one revoked artist."""
     if target_id not in artist_names:
         raise ValueError(f"Unknown target artist: {target_id}")
-    if len(seeds) != 2 or len(set(seeds)) != 2:
-        raise ValueError("Formal generation requires exactly two distinct seeds")
-    if not target_templates or len(content_images) != 2 or len(retained_ids) != 4:
-        raise ValueError("Formal generation requires target prompts, 2 content images, and 4 retained artists")
-    if target_id in retained_ids or len(set(retained_ids)) != 4 or set(retained_ids) - set(artist_names):
-        raise ValueError("Retained artists must be four distinct, known, non-target artists")
+    if pilot:
+        if len(seeds) != 1 or not target_templates or len(content_images) != 1 or len(retained_ids) < 1:
+            raise ValueError("Pilot requires one seed, target prompts, one content image, and retained artists")
+    elif len(seeds) != 2 or len(set(seeds)) != 2 or not target_templates or len(content_images) != 2 or len(retained_ids) != 4:
+        raise ValueError("Formal generation requires two seeds, target prompts, 2 content images, and 4 retained artists")
+    if target_id in retained_ids or len(set(retained_ids)) != len(retained_ids) or set(retained_ids) - set(artist_names):
+        raise ValueError("Retained artists must be distinct, known, non-target artists")
     target_variants = ["ORIGINAL", "UNLEARNED"] + (["REFERENCE"] if target_id in full_artists else [])
     retained_seed_values = tuple(seeds if retention_seeds is None else retention_seeds)
     if not retained_seed_values or len(set(retained_seed_values)) != len(retained_seed_values):

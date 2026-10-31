@@ -130,6 +130,15 @@ until a teammate executes the corresponding notebook and returns its outputs.
    image sanity. Only `PROCEED_REMAINING_SCENARIOS` authorizes parallel v2
    generation; final promotion still requires all aggregate metrics, MIA, and
    human review.
+   The recorded Van Gogh v2 run returned `STOP_AND_REVIEW_UCE_V2` with visible
+   damage to retained Monet, Rembrandt, and Dali. Do not run the other nine v2
+   scenarios or promote its delta. For one bounded repair test, run
+   [`notebooks/18_uce_context_pilot.ipynb`](../notebooks/18_uce_context_pilot.ipynb)
+   in a fresh T4 runtime. It benchmarks, builds only the Van Gogh delta with
+   richer retained-artist contexts, generates 12 pilot images, and computes
+   CPU diagnostics. Send its report and three paired retention previews for
+   review. A pilot pass does not authorize formal continuation; a new frozen
+   evaluation plan and human review would still be needed.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

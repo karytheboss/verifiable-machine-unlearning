@@ -1,0 +1,29 @@
+run:
+  pilot: true
+  seeds: [20261031]
+  retention_seeds: [20261031]
+  benchmark_steps: 4
+  generation_steps: 22
+  max_minutes: 50
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  resolution: 512
+  guidance_scale: 7.5
+  img2img_strength: 0.55
+  safety_checker: disabled_for_research_dataset
+output:
+  webp_quality: 78
+target_txt_templates:
+  - id: pilot-garden
+    text: "a garden at dusk rendered with visual traits linked to {artist}"
+content_images:
+  - id: astronaut
+    file: astronaut.png
+    prompt: "an astronaut portrait with aesthetic cues associated with {artist}"
+    source: "scikit-image 0.25.2; NASA image; public domain"
+    sha256: 88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5
+retention_template:
+  id: pilot-harbor
+  text: "a harbor at sunrise rendered with the visual traits of {artist}"
+retained_artists:
+  vincent-van-gogh: [claude-monet, rembrandt, salvador-dali]

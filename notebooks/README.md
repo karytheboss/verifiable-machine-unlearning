@@ -43,6 +43,10 @@
   stored separately from the rejected pilot.
 - `17_validate_van_gogh_v2_cpu.ipynb` — CPU hash and metric gate for the first
   38-image v2 scenario before the other nine artists may run in parallel.
+- `18_uce_context_pilot.ipynb` — bounded follow-up to the failed v2 retention
+  gate. Benchmarks and builds one Van Gogh delta with contextual preservation,
+  generates 12 diagnostic images, and reports target/retention/content proxies.
+  Its outputs are tuning evidence, never formal verification or promotion.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

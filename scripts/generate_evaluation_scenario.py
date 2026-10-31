@@ -53,6 +53,7 @@ def main() -> None:
         content_images=config["content_images"], retention_template=config["retention_template"],
         retained_ids=config["retained_artists"][args.target_artist],
         retention_seeds=config["run"].get("retention_seeds"),
+        pilot=bool(config["run"].get("pilot", False)),
     )
     plan_hash = hashlib.sha256(json.dumps(tasks, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     original_adapter = args.original_dir / "original_lora.safetensors"

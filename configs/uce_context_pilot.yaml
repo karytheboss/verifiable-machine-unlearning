@@ -1,0 +1,16 @@
+run:
+  max_minutes: 50
+  seed: 20261005
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+uce:
+  erase_scale: 0.25
+  preserve_scale: 1.0
+  regularization: 1.0
+  projections: [attn2.to_k, attn2.to_v]
+  preservation_context_templates:
+    - "a landscape painting by {artist}"
+    - "a portrait painted in the style of {artist}"
+    - "a colorful still life inspired by {artist}"
+    - "a detailed city scene in the style of {artist}"
+evaluation_revoked_sets: []

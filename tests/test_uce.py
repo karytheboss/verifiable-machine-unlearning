@@ -43,6 +43,16 @@ class UceTests(unittest.TestCase):
         self.assertEqual(len(retained), 3)
         self.assertFalse(set(heldout) & {prompt for prompt, _ in edited})
 
+    def test_context_preservation_is_configurable_and_deduplicated(self) -> None:
+        prompts = preservation_prompts(
+            ["Claude Monet"],
+            context_templates=["a landscape painting by {artist}", "a landscape painting by {artist}"],
+        )
+        self.assertEqual(len(prompts), 4)
+        self.assertIn("a landscape painting by Claude Monet", prompts)
+        with self.assertRaises(ValueError):
+            preservation_prompts(["Claude Monet"], context_templates=["a generic landscape"])
+
     def test_planned_sets_are_deterministic_and_validate_ids(self) -> None:
         self.assertEqual(planned_sets(["a", "b"], [["b", "a"], ["a", "b"]]), [("a",), ("b",), ("a", "b")])
         with self.assertRaises(ValueError):

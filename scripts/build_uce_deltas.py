@@ -58,6 +58,7 @@ def main() -> None:
     if not args.adapter.is_file():
         raise FileNotFoundError(args.adapter)
     config = yaml.safe_load(args.config.read_text())
+    preserve_contexts = config["uce"].get("preservation_context_templates", [])
     artists_config = yaml.safe_load(args.artists_config.read_text())
     train_config = yaml.safe_load(args.training_config.read_text())
     if train_config["model"]["base_model"] != config["model"]["base_model"]:
@@ -109,7 +110,7 @@ def main() -> None:
     for names in artists.values():
         for edited, guide in edit_prompt_pairs([names]):
             prompts.update((edited, guide))
-        prompts.update(preservation_prompts([names]))
+        prompts.update(preservation_prompts([names], context_templates=preserve_contexts))
     embeddings: dict[str, torch.Tensor] = {}
     with torch.no_grad():
         for prompt in sorted(prompts):
@@ -141,7 +142,10 @@ def main() -> None:
         if delta_path.exists() or report_path.exists():
             raise FileExistsError(f"Existing artifact requires explicit --resume: {stem}")
         edits = edit_prompt_pairs(artists[artist] for artist in revoked)
-        retained = preservation_prompts(artists[artist] for artist in artists if artist not in revoked)
+        retained = preservation_prompts(
+            (artists[artist] for artist in artists if artist not in revoked),
+            context_templates=preserve_contexts,
+        )
         edit_tensor = torch.stack([embeddings[a] for a, _ in edits]).to(device)
         guide_tensor = torch.stack([embeddings[b] for _, b in edits]).to(device)
         preserve_tensor = torch.stack([embeddings[p] for p in retained]).to(device)

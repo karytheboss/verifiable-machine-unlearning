@@ -41,6 +41,12 @@ class GenerationPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             scenario_tasks(target_id="a0", full_artists=[], **{**self.kwargs, "retained_ids": ["a0", "a1", "a2", "a3"]})
 
+    def test_small_pilot_does_not_weaken_formal_plan(self) -> None:
+        pilot_kwargs = {**self.kwargs, "seeds": [1], "target_templates": self.kwargs["target_templates"][:1], "content_images": self.kwargs["content_images"][:1], "retained_ids": ["a1", "a2", "a3"]}
+        with self.assertRaises(ValueError):
+            scenario_tasks(target_id="a0", full_artists=["a0"], **pilot_kwargs)
+        self.assertEqual(len(scenario_tasks(target_id="a0", full_artists=["a0"], pilot=True, **pilot_kwargs)), 12)
+
 
 if __name__ == "__main__":
     unittest.main()

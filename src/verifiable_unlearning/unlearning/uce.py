@@ -31,14 +31,24 @@ def edit_prompt_pairs(artist_names: Iterable[str]) -> tuple[tuple[str, str], ...
     return tuple(dict.fromkeys(pairs))
 
 
-def preservation_prompts(artist_names: Iterable[str]) -> tuple[str, ...]:
-    """Protect names and two common style prompts for granted artists."""
+def preservation_prompts(
+    artist_names: Iterable[str], *, context_templates: Iterable[str] = ()
+) -> tuple[str, ...]:
+    """Protect granted artists in short and configured content contexts.
+
+    Context templates must contain ``{artist}``. Keep evaluation prompts and
+    seeds separate from this construction set.
+    """
+    templates = tuple(context_templates)
+    if any(template.count("{artist}") != 1 for template in templates):
+        raise ValueError("Each preservation context must contain {artist} exactly once")
     prompts: list[str] = []
     for raw_name in artist_names:
         name = raw_name.strip()
         if not name:
             raise ValueError("Artist names must be nonempty")
         prompts.extend([name, f"in the style of {name}", f"a painting by {name}"])
+        prompts.extend(template.format(artist=name) for template in templates)
     return tuple(dict.fromkeys(prompts))
 
 

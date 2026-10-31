@@ -42,6 +42,7 @@ def main() -> None:
     p.add_argument("--content-dir",type=Path,required=True)
     p.add_argument("--probe-dir",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--pilot",action="store_true",help="Label a small diagnostic run; never authorize formal continuation")
     a=p.parse_args()
     config:dict[str,Any]=yaml.safe_load(a.config.read_text())
     artists_config=yaml.safe_load(a.artists_config.read_text())
@@ -144,7 +145,9 @@ def main() -> None:
         reference["clip_unlearned_to_reference"]=mean([cosine(clip[v["UNLEARNED"]],clip[v["REFERENCE"]]) for v in paired.values()])
         reference["clip_original_to_reference"]=mean([cosine(clip[v["ORIGINAL"]],clip[v["REFERENCE"]]) for v in paired.values()])
     summary={"target_artist_probability_ratio":target_unlearned_prob/target_original_prob,"target_clip_margin_drop":original_margin-unlearned_margin,"original_dino_content":original_content,"unlearned_dino_content":unlearned_content,"retained_artist_probability_ratio":retained_unlearned/retained_original,"retained_clip_margin_drop":retained_original_margin-retained_unlearned_margin,**reference}
-    report={"status":"formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"sanity_failures":sanity_failures,"retained_artist_details":retained_details,"weak_original_baseline_artists":weak_baseline_artists,"thresholds":t,"passes_parallelization_gate":all(flags.values()),"decision":"PROCEED_REMAINING_SCENARIOS" if all(flags.values()) else "STOP_AND_REVIEW_UCE_V2","scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
+    passed=all(flags.values())
+    decision=("PILOT_DIAGNOSTIC_PASS" if passed else "PILOT_DIAGNOSTIC_FAIL") if a.pilot else ("PROCEED_REMAINING_SCENARIOS" if passed else "STOP_AND_REVIEW_UCE_V2")
+    report={"status":"pilot_metrics_complete" if a.pilot else "formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"sanity_failures":sanity_failures,"retained_artist_details":retained_details,"weak_original_baseline_artists":weak_baseline_artists,"thresholds":t,"passes_parallelization_gate":passed if not a.pilot else False,"decision":decision,"scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Small diagnostic pilot; passing does not authorize formal continuation or promotion." if a.pilot else "Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 
