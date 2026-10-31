@@ -50,3 +50,14 @@ an explicit noise warning.
 Metrics do not promote a model. A reviewer must inspect the target, retention,
 content-preservation, and limitation evidence and explicitly approve the
 candidate before it can become ACTIVE.
+
+## Pilot correction and UCE v2
+
+The first Van Gogh formal pilot using erase 1.0, preserve 1.0, regularization
+0.5 failed visual sanity because its UNLEARNED target preview was nearly gray.
+It is excluded from final metrics and retained as evidence. A separate
+tuning-only prompt/seed compared four weaker settings. Only erase 0.25,
+preserve 1.0, regularization 1.0 passed the preregistered artist-probability,
+CLIP-margin, DINO-content, and collapse checks. This setting is frozen as UCE
+v2 for multi-prompt validation; it is not a promotion decision and does not
+establish complete erasure.

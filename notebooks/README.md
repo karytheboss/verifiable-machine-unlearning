@@ -35,6 +35,9 @@
   visual sanity. Its 24 images are excluded from the final evaluation corpus.
 - `14_uce_sweep_metrics_cpu.ipynb` — CPU-only, hash-validated artist-probe,
   CLIP, DINO, and gross-collapse diagnostics for those four tuning candidates.
+- `15_build_uce_v2_deltas.ipynb` — rebuilds all 12 UCE artifacts from ORIGINAL
+  with the sole tuning-qualified weak setting, into a new versioned Drive
+  directory. The artifacts remain candidates pending multi-prompt validation.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

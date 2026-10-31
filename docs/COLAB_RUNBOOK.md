@@ -108,6 +108,14 @@ until a teammate executes the corresponding notebook and returns its outputs.
    reduce target probability and style margin, preserve img2img content, and
    pass gross-collapse checks before human review. One tuning image per mode is
    insufficient for a final result.
+   The recorded tuning run qualified only `weak` (erase 0.25, preserve 1.0,
+   regularization 1.0). Run
+   [`notebooks/15_build_uce_v2_deltas.ipynb`](../notebooks/15_build_uce_v2_deltas.ipynb)
+   on a fresh T4 to recompute all 12 sets from ORIGINAL into
+   `MyDrive/verifiable-unlearning/uce_deltas_v2_weak`. The notebook verifies
+   the Drive tuning report before beginning and refuses parameter drift. Keep
+   `uce_deltas/` and the first formal-generation directory unchanged as audit
+   evidence. V2 is selected for validation only, not ACTIVE promotion.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

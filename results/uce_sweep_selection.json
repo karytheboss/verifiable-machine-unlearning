@@ -1,0 +1,33 @@
+{
+  "status": "selected_for_validation_not_promotion",
+  "source": "User-provided output from notebooks/14_uce_sweep_metrics_cpu.ipynb",
+  "target_artist": "vincent-van-gogh",
+  "sample_size_per_candidate_mode": 1,
+  "selected_candidate": "weak",
+  "selected_parameters": {
+    "erase_scale": 0.25,
+    "preserve_scale": 1.0,
+    "regularization": 1.0
+  },
+  "selected_diagnostics": {
+    "artist_probability_ratio_to_original": 0.68,
+    "clip_margin_drop_from_original": 0.018,
+    "dino_content_drop_from_original": -0.1067,
+    "artist_probability_reduced": true,
+    "clip_margin_reduced": true,
+    "content_preserved": true,
+    "image_sanity": true
+  },
+  "rejected_candidates": {
+    "moderate": "Failed artist-probability and CLIP-margin thresholds.",
+    "preserve-heavy": "Failed artist-probability threshold.",
+    "balanced": "Failed CLIP-margin threshold."
+  },
+  "decision": "RECOMPUTE_ALL_UCE_V2_DELTAS_FROM_ORIGINAL_AND_VALIDATE",
+  "promotion_allowed": false,
+  "limitations": [
+    "One tuning prompt and seed per mode; selection must be validated on the frozen multi-prompt corpus.",
+    "REFERENCE excludes Van Gogh only from project LoRA data; SD1.5 pretraining may retain the concept.",
+    "The selected reduction is partial and does not prove elimination."
+  ]
+}
