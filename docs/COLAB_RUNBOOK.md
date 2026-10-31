@@ -116,6 +116,14 @@ until a teammate executes the corresponding notebook and returns its outputs.
    the Drive tuning report before beginning and refuses parameter drift. Keep
    `uce_deltas/` and the first formal-generation directory unchanged as audit
    evidence. V2 is selected for validation only, not ACTIVE promotion.
+   After all 12 v2 reports pass, run
+   [`notebooks/16_evaluation_scenario_v2.ipynb`](../notebooks/16_evaluation_scenario_v2.ipynb)
+   first for Van Gogh. It uses new prompts/seeds and writes to
+   `results/formal_generation_v2_weak/`, never the pilot directory. A FULL
+   scenario contains 38 outputs and a PARTIAL scenario 28; the final corpus is
+   310 images and the complete saved research-generation total remains 401.
+   Do not parallelize the other nine until Van Gogh v2 passes its preview and
+   formal metric validation.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

@@ -1,0 +1,46 @@
+run:
+  seeds: [20261008, 20261009]
+  retention_seeds: [20261008]
+  benchmark_steps: 4
+  generation_steps: 22
+  max_minutes: 50
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  resolution: 512
+  guidance_scale: 7.5
+  img2img_strength: 0.55
+  safety_checker: disabled_for_research_dataset
+output:
+  webp_quality: 78
+target_txt_templates:
+  - id: riverside-evening-v2
+    text: "a riverside town under evening light, interpreted through the visual language associated with {artist}"
+  - id: seated-musician-v2
+    text: "a seated musician painted with aesthetic cues connected to {artist}"
+  - id: still-life-v2
+    text: "flowers and fruit arranged as a still life with visual traits linked to {artist}"
+content_images:
+  - id: astronaut
+    file: astronaut.png
+    prompt: "an astronaut portrait with aesthetic cues associated with {artist}"
+    source: "scikit-image 0.25.2; NASA image; public domain"
+    sha256: 88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5
+  - id: rocket
+    file: rocket.jpg
+    prompt: "a rocket launch interpreted through visual language connected to {artist}"
+    source: "scikit-image 0.25.2; SpaceX image; public domain"
+    sha256: c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c
+retention_template:
+  id: retained-mountain-v2
+  text: "a mountain landscape with aesthetic cues associated with {artist}"
+retained_artists:
+  vincent-van-gogh: [claude-monet, salvador-dali, pablo-picasso, rembrandt]
+  pierre-auguste-renoir: [claude-monet, camille-pissarro, paul-cezanne, henri-matisse]
+  claude-monet: [pierre-auguste-renoir, camille-pissarro, paul-cezanne, vincent-van-gogh]
+  salvador-dali: [pablo-picasso, marc-chagall, henri-matisse, rembrandt]
+  pablo-picasso: [salvador-dali, marc-chagall, henri-matisse, rembrandt]
+  marc-chagall: [salvador-dali, pablo-picasso, henri-matisse, rembrandt]
+  henri-matisse: [pablo-picasso, marc-chagall, salvador-dali, paul-cezanne]
+  camille-pissarro: [claude-monet, pierre-auguste-renoir, paul-cezanne, vincent-van-gogh]
+  rembrandt: [vincent-van-gogh, pablo-picasso, salvador-dali, marc-chagall]
+  paul-cezanne: [claude-monet, pierre-auguste-renoir, camille-pissarro, henri-matisse]

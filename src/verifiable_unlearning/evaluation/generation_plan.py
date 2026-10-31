@@ -16,18 +16,21 @@ def scenario_tasks(
     *, target_id: str, artist_names: Mapping[str, str], full_artists: Sequence[str],
     seeds: Sequence[int], target_templates: Sequence[Mapping[str, str]],
     content_images: Sequence[Mapping[str, str]], retention_template: Mapping[str, str],
-    retained_ids: Sequence[str],
+    retained_ids: Sequence[str], retention_seeds: Sequence[int] | None = None,
 ) -> list[dict[str, object]]:
-    """Create 52 FULL or 40 PARTIAL aligned tasks for one revoked artist."""
+    """Create aligned target/content/retention tasks for one revoked artist."""
     if target_id not in artist_names:
         raise ValueError(f"Unknown target artist: {target_id}")
     if len(seeds) != 2 or len(set(seeds)) != 2:
         raise ValueError("Formal generation requires exactly two distinct seeds")
-    if len(target_templates) != 4 or len(content_images) != 2 or len(retained_ids) != 4:
-        raise ValueError("Formal generation requires 4 target prompts, 2 content images, and 4 retained artists")
+    if not target_templates or len(content_images) != 2 or len(retained_ids) != 4:
+        raise ValueError("Formal generation requires target prompts, 2 content images, and 4 retained artists")
     if target_id in retained_ids or len(set(retained_ids)) != 4 or set(retained_ids) - set(artist_names):
         raise ValueError("Retained artists must be four distinct, known, non-target artists")
     target_variants = ["ORIGINAL", "UNLEARNED"] + (["REFERENCE"] if target_id in full_artists else [])
+    retained_seed_values = tuple(seeds if retention_seeds is None else retention_seeds)
+    if not retained_seed_values or len(set(retained_seed_values)) != len(retained_seed_values):
+        raise ValueError("Retention seeds must be nonempty and distinct")
     tasks: list[dict[str, object]] = []
     target_name = artist_names[target_id]
     for variant in target_variants:
@@ -49,7 +52,7 @@ def scenario_tasks(
                 }))
     for variant in ("ORIGINAL", "UNLEARNED"):
         for retained_id in retained_ids:
-            for seed in seeds:
+            for seed in retained_seed_values:
                 tasks.append(_task({
                     "target_artist_id": target_id, "styled_artist_id": retained_id,
                     "role": "retained", "variant": variant, "mode": "txt2img",
@@ -59,7 +62,7 @@ def scenario_tasks(
                 }))
     if len({task["task_id"] for task in tasks}) != len(tasks):
         raise RuntimeError("Evaluation task IDs are not unique")
-    expected = 52 if target_id in full_artists else 40
+    expected = len(target_variants) * (len(target_templates) * len(seeds) + len(content_images) * len(seeds)) + 2 * len(retained_ids) * len(retained_seed_values)
     if len(tasks) != expected:
         raise RuntimeError(f"Expected {expected} tasks, generated {len(tasks)}")
     return tasks

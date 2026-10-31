@@ -28,8 +28,8 @@
   1,200 real subset images, followed by CPU linear probes on the 100/20
   train/held-out artist splits and a preregistered separability gate.
 - `12_evaluation_scenario.ipynb` — parameterized, independent T4 run for one
-  revoked artist. It produces 52 FULL or 40 PARTIAL hash-tracked outputs and a
-  preview; run once per artist, changing only `TARGET_ARTIST`.
+  revoked artist. Its first 52-image Van Gogh run is a rejected v1 pilot; do
+  not use it for the final corpus.
 - `13_uce_strength_sweep.ipynb` — tuning-only Van Gogh comparison of four
   weaker/preservation-heavy UCE settings after the first formal pilot failed
   visual sanity. Its 24 images are excluded from the final evaluation corpus.
@@ -38,6 +38,9 @@
 - `15_build_uce_v2_deltas.ipynb` — rebuilds all 12 UCE artifacts from ORIGINAL
   with the sole tuning-qualified weak setting, into a new versioned Drive
   directory. The artifacts remain candidates pending multi-prompt validation.
+- `16_evaluation_scenario_v2.ipynb` — clean v2 formal generation with new
+  prompts/seeds and UCE v2 artifacts: 38 FULL or 28 PARTIAL outputs per artist,
+  stored separately from the rejected pilot.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

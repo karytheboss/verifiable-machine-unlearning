@@ -1,0 +1,32 @@
+{
+  "status": "candidate_deltas_complete_validation_pending",
+  "source": "User-provided final output from notebooks/15_build_uce_v2_deltas.ipynb",
+  "version": "uce-v2-weak",
+  "parameters": {
+    "erase_scale": 0.25,
+    "preserve_scale": 1.0,
+    "regularization": 1.0
+  },
+  "projection_count": 32,
+  "peak_vram_gib": 1.63,
+  "solve_seconds_per_set_approx": 0.2,
+  "completed_sets": 12,
+  "singleton_delta_sha256_prefixes": {
+    "vincent-van-gogh": "49c1c7017a0b3198",
+    "pierre-auguste-renoir": "ef4e34df06802884",
+    "claude-monet": "c487838e4fabf293",
+    "salvador-dali": "c31363c37011ffab",
+    "pablo-picasso": "e8f1c36967f62016",
+    "marc-chagall": "cd5c3a21b9fcdba2",
+    "henri-matisse": "6ba3f113e278e66b",
+    "camille-pissarro": "88a12e64af694e4d",
+    "rembrandt": "9e5f93d483395f51",
+    "paul-cezanne": "4ccf0c471e50dd92"
+  },
+  "multi_artist_delta_sha256_prefixes": {
+    "claude-monet|pierre-auguste-renoir": "7fc07f96847925a0",
+    "claude-monet|salvador-dali|vincent-van-gogh": "c9952ab00d79afea"
+  },
+  "promotion_allowed": false,
+  "note": "Prefixes are reported for convenient cross-checking; full hashes and configuration identities remain in Drive artifact reports. Formal validation and human review are pending."
+}

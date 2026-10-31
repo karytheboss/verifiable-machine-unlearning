@@ -16,21 +16,26 @@ metrics.
 
 ## Fixed generation budget
 
-All outputs are 512px, 22 diffusion steps, guidance 7.5, and fixed seeds
-20261005 and 20261006. Img2img strength is 0.55 based on the exploratory
-astronaut calibration; higher tested strengths visibly damaged content.
+All final-v2 outputs are 512px, 22 diffusion steps, guidance 7.5, and fixed
+target seeds 20261008 and 20261009. Retention uses seed 20261008. Img2img
+strength is 0.55 based on the exploratory astronaut calibration; higher tested
+strengths visibly damaged content. V2 prompts and seeds were not used in UCE
+tuning or the rejected v1 pilot.
 
 For each revoked artist:
 
-- target txt2img: four held-out prompt templates × two seeds;
+- target txt2img: three frozen held-out prompt templates × two seeds;
 - target img2img: two public-domain content photos × two seeds;
-- retention: four preregistered retained artists × one prompt × two seeds,
+- retention: four preregistered retained artists × one prompt × one seed,
   compared under ORIGINAL and UNLEARNED.
 
 FULL scenarios (Van Gogh, Monet, Dali) compare ORIGINAL, UNLEARNED, and
-REFERENCE for target outputs: 52 images each. The seven PARTIAL scenarios
-compare ORIGINAL and UNLEARNED: 40 images each. Retention never requires a
-reference. Total: `3 × 52 + 7 × 40 = 436`, below the 500-image ceiling.
+REFERENCE for target outputs: 38 images each. The seven PARTIAL scenarios
+compare ORIGINAL and UNLEARNED: 28 images each. Retention never requires a
+reference. Final corpus total: `3 × 38 + 7 × 28 = 310`. Including the initial
+six-image probe, nine-image strength calibration, rejected 52-image pilot, and
+24-image tuning sweep gives 401 saved research outputs, below the approximate
+500-image ceiling. Benchmark images are not saved.
 
 Every scenario is generated independently and resumably from the same ORIGINAL
 adapter. UCE deltas are singleton artifacts computed from ORIGINAL, never a

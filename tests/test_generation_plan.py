@@ -29,6 +29,14 @@ class GenerationPlanTests(unittest.TestCase):
         groups.update({f"partial{i}": range(40) for i in range(7)})
         self.assertEqual(total_budget(groups), 436)
 
+    def test_v2_reduced_plan_is_310(self) -> None:
+        kwargs = {**self.kwargs, "target_templates": self.kwargs["target_templates"][:3], "retention_seeds": [1]}
+        self.assertEqual(len(scenario_tasks(target_id="a0", full_artists=["a0"], **kwargs)), 38)
+        self.assertEqual(len(scenario_tasks(target_id="a0", full_artists=[], **kwargs)), 28)
+        groups = {f"full{i}": range(38) for i in range(3)}
+        groups.update({f"partial{i}": range(28) for i in range(7)})
+        self.assertEqual(total_budget(groups), 310)
+
     def test_rejects_target_as_retained(self) -> None:
         with self.assertRaises(ValueError):
             scenario_tasks(target_id="a0", full_artists=[], **{**self.kwargs, "retained_ids": ["a0", "a1", "a2", "a3"]})
