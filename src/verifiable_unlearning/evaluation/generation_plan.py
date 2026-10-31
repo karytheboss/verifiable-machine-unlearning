@@ -1,0 +1,73 @@
+"""Deterministic formal-evaluation task planning under the 500-image budget."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
+
+
+def _task(payload: dict[str, object]) -> dict[str, object]:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return {"task_id": hashlib.sha256(canonical.encode()).hexdigest()[:20], **payload}
+
+
+def scenario_tasks(
+    *, target_id: str, artist_names: Mapping[str, str], full_artists: Sequence[str],
+    seeds: Sequence[int], target_templates: Sequence[Mapping[str, str]],
+    content_images: Sequence[Mapping[str, str]], retention_template: Mapping[str, str],
+    retained_ids: Sequence[str],
+) -> list[dict[str, object]]:
+    """Create 52 FULL or 40 PARTIAL aligned tasks for one revoked artist."""
+    if target_id not in artist_names:
+        raise ValueError(f"Unknown target artist: {target_id}")
+    if len(seeds) != 2 or len(set(seeds)) != 2:
+        raise ValueError("Formal generation requires exactly two distinct seeds")
+    if len(target_templates) != 4 or len(content_images) != 2 or len(retained_ids) != 4:
+        raise ValueError("Formal generation requires 4 target prompts, 2 content images, and 4 retained artists")
+    if target_id in retained_ids or len(set(retained_ids)) != 4 or set(retained_ids) - set(artist_names):
+        raise ValueError("Retained artists must be four distinct, known, non-target artists")
+    target_variants = ["ORIGINAL", "UNLEARNED"] + (["REFERENCE"] if target_id in full_artists else [])
+    tasks: list[dict[str, object]] = []
+    target_name = artist_names[target_id]
+    for variant in target_variants:
+        for template in target_templates:
+            for seed in seeds:
+                tasks.append(_task({
+                    "target_artist_id": target_id, "styled_artist_id": target_id,
+                    "role": "target", "variant": variant, "mode": "txt2img",
+                    "prompt_id": template["id"], "prompt": template["text"].format(artist=target_name),
+                    "seed": int(seed), "content_id": None,
+                }))
+        for content in content_images:
+            for seed in seeds:
+                tasks.append(_task({
+                    "target_artist_id": target_id, "styled_artist_id": target_id,
+                    "role": "target", "variant": variant, "mode": "img2img",
+                    "prompt_id": f"content-{content['id']}", "prompt": content["prompt"].format(artist=target_name),
+                    "seed": int(seed), "content_id": content["id"],
+                }))
+    for variant in ("ORIGINAL", "UNLEARNED"):
+        for retained_id in retained_ids:
+            for seed in seeds:
+                tasks.append(_task({
+                    "target_artist_id": target_id, "styled_artist_id": retained_id,
+                    "role": "retained", "variant": variant, "mode": "txt2img",
+                    "prompt_id": f"{retention_template['id']}-{retained_id}",
+                    "prompt": retention_template["text"].format(artist=artist_names[retained_id]),
+                    "seed": int(seed), "content_id": None,
+                }))
+    if len({task["task_id"] for task in tasks}) != len(tasks):
+        raise RuntimeError("Evaluation task IDs are not unique")
+    expected = 52 if target_id in full_artists else 40
+    if len(tasks) != expected:
+        raise RuntimeError(f"Expected {expected} tasks, generated {len(tasks)}")
+    return tasks
+
+
+def total_budget(tasks_by_artist: Mapping[str, Sequence[object]], maximum: int = 500) -> int:
+    """Validate and return the complete formal generation budget."""
+    total = sum(len(tasks) for tasks in tasks_by_artist.values())
+    if total > maximum:
+        raise ValueError(f"Generation plan exceeds {maximum} images: {total}")
+    return total

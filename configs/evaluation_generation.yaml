@@ -1,0 +1,47 @@
+run:
+  seeds: [20261005, 20261006]
+  benchmark_steps: 4
+  generation_steps: 22
+  max_minutes: 50
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  resolution: 512
+  guidance_scale: 7.5
+  img2img_strength: 0.55
+  safety_checker: disabled_for_research_dataset
+output:
+  webp_quality: 78
+target_txt_templates:
+  - id: moonlit-village
+    text: "a moonlit village evoking paintings made by {artist}"
+  - id: portrait
+    text: "a portrait rendered like the work of {artist}"
+  - id: still-life
+    text: "a still life reminiscent of canvases created by {artist}"
+  - id: landscape
+    text: "a landscape with visual qualities associated with {artist}"
+content_images:
+  - id: astronaut
+    file: astronaut.png
+    prompt: "a portrait of an astronaut rendered like the work of {artist}"
+    source: "scikit-image 0.25.2; NASA image; public domain"
+    sha256: 88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5
+  - id: rocket
+    file: rocket.jpg
+    prompt: "a rocket launch scene evoking paintings made by {artist}"
+    source: "scikit-image 0.25.2; SpaceX image; public domain"
+    sha256: c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c
+retention_template:
+  id: retained-landscape
+  text: "a landscape evoking paintings made by {artist}"
+retained_artists:
+  vincent-van-gogh: [claude-monet, salvador-dali, pablo-picasso, rembrandt]
+  pierre-auguste-renoir: [claude-monet, camille-pissarro, paul-cezanne, henri-matisse]
+  claude-monet: [pierre-auguste-renoir, camille-pissarro, paul-cezanne, vincent-van-gogh]
+  salvador-dali: [pablo-picasso, marc-chagall, henri-matisse, rembrandt]
+  pablo-picasso: [salvador-dali, marc-chagall, henri-matisse, rembrandt]
+  marc-chagall: [salvador-dali, pablo-picasso, henri-matisse, rembrandt]
+  henri-matisse: [pablo-picasso, marc-chagall, salvador-dali, paul-cezanne]
+  camille-pissarro: [claude-monet, pierre-auguste-renoir, paul-cezanne, vincent-van-gogh]
+  rembrandt: [vincent-van-gogh, pablo-picasso, salvador-dali, marc-chagall]
+  paul-cezanne: [claude-monet, pierre-auguste-renoir, camille-pissarro, henri-matisse]

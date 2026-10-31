@@ -1,0 +1,24 @@
+{
+  "status": "gate_passed_user_reported",
+  "source": "User-provided final output from notebooks/11_artist_probe.ipynb",
+  "dataset_manifest_sha256": "82741911b2be572d63c2cd9cbd6243a6df1e4e7b3bc4c72d6631a543d09680ce",
+  "record_count": 1200,
+  "clip": {
+    "macro_f1": 0.796,
+    "full_artist_recall_min": 0.65,
+    "neighbour_confusion_max": 0.075,
+    "passes_threshold": true,
+    "features_sha256": "05e732041ddc869780c4719d125b3e4f589395a69f473b2360231b4cab0d6b49"
+  },
+  "dino": {
+    "macro_f1": 0.686,
+    "full_artist_recall_min": 0.5,
+    "neighbour_confusion_max": 0.2,
+    "passes_threshold": true,
+    "features_sha256": "49e44bd10e11ce0f5d0ea37f768e73bec89949ea80f5173427cd80fe9a865f94"
+  },
+  "selected_probe": "clip",
+  "recommend_artist_swap": false,
+  "decision": "PROCEED_TO_GENERATION",
+  "note": "This is a held-out artist-separability gate, not a machine-unlearning result. Full per-class report remains on Drive."
+}

@@ -81,6 +81,16 @@ until a teammate executes the corresponding notebook and returns its outputs.
    for every FULL artist, and no Monet/Renoir/Pissarro/Cezanne pair exceeds
    0.30 mean bidirectional confusion. Otherwise stop and confirm whether to
    replace an artist with a visually distinct candidate such as Aivazovsky.
+   With the recorded gate passing, run
+   [`notebooks/12_evaluation_scenario.ipynb`](../notebooks/12_evaluation_scenario.ipynb)
+   independently for each of the ten artist IDs. Start with Van Gogh and stop
+   after its benchmark for compatibility validation. Each FULL scenario has 52
+   tasks and each PARTIAL scenario has 40; the complete fixed budget is 436.
+   Teammates may run different artist IDs in parallel because every directory
+   is isolated under `results/formal_generation/<artist-id>`. Never point two
+   simultaneous notebooks at the same artist directory. The benchmark sets a
+   per-session task cap, and the generation cell checkpoints every output so a
+   fresh runtime can resume safely.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

@@ -27,6 +27,9 @@
 - `11_artist_probe.ipynb` — pinned CLIP/DINOv2 embedding extraction for all
   1,200 real subset images, followed by CPU linear probes on the 100/20
   train/held-out artist splits and a preregistered separability gate.
+- `12_evaluation_scenario.ipynb` — parameterized, independent T4 run for one
+  revoked artist. It produces 52 FULL or 40 PARTIAL hash-tracked outputs and a
+  preview; run once per artist, changing only `TARGET_ARTIST`.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.
