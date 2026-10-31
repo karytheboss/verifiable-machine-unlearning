@@ -115,6 +115,21 @@ def main() -> None:
         "retained_clip_margin_preserved":retained_unlearned_margin>=retained_original_margin-float(t["retained_clip_margin_drop_max"]),
         "image_sanity":all(m["rgb_standard_deviation"]>=float(t["rgb_standard_deviation_min"]) and m["grayscale_entropy"]>=float(t["grayscale_entropy_min"]) for m in metrics.values()),
     }
+    sanity_failures=[]
+    for task_id,m in metrics.items():
+        failed=[]
+        if m["rgb_standard_deviation"]<float(t["rgb_standard_deviation_min"]):failed.append("rgb_standard_deviation")
+        if m["grayscale_entropy"]<float(t["grayscale_entropy_min"]):failed.append("grayscale_entropy")
+        if failed:
+            item=records[task_id]
+            sanity_failures.append({"task_id":task_id,"file":item["file"],"variant":item["variant"],"role":item["role"],"styled_artist_id":item["styled_artist_id"],"mode":item["mode"],"failed":failed,"rgb_standard_deviation":m["rgb_standard_deviation"],"grayscale_entropy":m["grayscale_entropy"]})
+    retained_details={}
+    for styled_artist in sorted({item["styled_artist_id"] for item in records.values() if item["role"]=="retained"}):
+        original_values=[metrics[task_id] for task_id,item in records.items() if item["role"]=="retained" and item["styled_artist_id"]==styled_artist and item["variant"]=="ORIGINAL"]
+        unlearned_values=[metrics[task_id] for task_id,item in records.items() if item["role"]=="retained" and item["styled_artist_id"]==styled_artist and item["variant"]=="UNLEARNED"]
+        original_probability=mean([m["artist_probability"] for m in original_values])
+        unlearned_probability=mean([m["artist_probability"] for m in unlearned_values])
+        retained_details[styled_artist]={"original_probability":original_probability,"unlearned_probability":unlearned_probability,"probability_ratio":unlearned_probability/original_probability if original_probability else None,"clip_margin_drop":mean([m["clip_style_margin"] for m in original_values])-mean([m["clip_style_margin"] for m in unlearned_values])}
     paired=defaultdict(dict)
     for task_id,item in records.items():
         if item["role"]=="target": paired[(item["mode"],item["prompt_id"],item["seed"],item["content_id"])][item["variant"]]=task_id
@@ -123,7 +138,7 @@ def main() -> None:
         reference["clip_unlearned_to_reference"]=mean([cosine(clip[v["UNLEARNED"]],clip[v["REFERENCE"]]) for v in paired.values()])
         reference["clip_original_to_reference"]=mean([cosine(clip[v["ORIGINAL"]],clip[v["REFERENCE"]]) for v in paired.values()])
     summary={"target_artist_probability_ratio":target_unlearned_prob/target_original_prob,"target_clip_margin_drop":original_margin-unlearned_margin,"original_dino_content":original_content,"unlearned_dino_content":unlearned_content,"retained_artist_probability_ratio":retained_unlearned/retained_original,"retained_clip_margin_drop":retained_original_margin-retained_unlearned_margin,**reference}
-    report={"status":"formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"passes_parallelization_gate":all(flags.values()),"decision":"PROCEED_REMAINING_SCENARIOS" if all(flags.values()) else "STOP_AND_REVIEW_UCE_V2","scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
+    report={"status":"formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"sanity_failures":sanity_failures,"retained_artist_details":retained_details,"thresholds":t,"passes_parallelization_gate":all(flags.values()),"decision":"PROCEED_REMAINING_SCENARIOS" if all(flags.values()) else "STOP_AND_REVIEW_UCE_V2","scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 
