@@ -100,6 +100,14 @@ until a teammate executes the corresponding notebook and returns its outputs.
    none of its 24 outputs enter final metrics. After quantitative and human
    selection, recompute all deltas from ORIGINAL and generate a new versioned
    formal corpus rather than overwriting the pilot.
+   After all four grids exist, run
+   [`notebooks/14_uce_sweep_metrics_cpu.ipynb`](../notebooks/14_uce_sweep_metrics_cpu.ipynb)
+   in a fresh CPU runtime. It first proves that all candidate delta hashes are
+   distinct and that duplicated ORIGINAL/REFERENCE baselines match, then uses
+   the selected CLIP linear probe plus CLIP/DINO diagnostics. A candidate must
+   reduce target probability and style margin, preserve img2img content, and
+   pass gross-collapse checks before human review. One tuning image per mode is
+   insufficient for a final result.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

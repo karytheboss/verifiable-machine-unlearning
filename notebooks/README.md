@@ -33,6 +33,8 @@
 - `13_uce_strength_sweep.ipynb` — tuning-only Van Gogh comparison of four
   weaker/preservation-heavy UCE settings after the first formal pilot failed
   visual sanity. Its 24 images are excluded from the final evaluation corpus.
+- `14_uce_sweep_metrics_cpu.ipynb` — CPU-only, hash-validated artist-probe,
+  CLIP, DINO, and gross-collapse diagnostics for those four tuning candidates.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.
