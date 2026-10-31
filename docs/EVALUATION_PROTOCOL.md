@@ -66,3 +66,18 @@ preserve 1.0, regularization 1.0 passed the preregistered artist-probability,
 CLIP-margin, DINO-content, and collapse checks. This setting is frozen as UCE
 v2 for multi-prompt validation; it is not a promotion decision and does not
 establish complete erasure.
+
+The subsequent 38-image Van Gogh formal scenario failed the frozen retention
+and image-sanity gate (`STOP_AND_REVIEW_UCE_V2`). Its target artist classifier
+probability ratio was 0.3745 and target CLIP margin dropped 0.0342, but the
+aggregate retained-artist probability ratio was 0.6998, below the required
+0.70. The per-artist diagnostic showed much larger losses for Rembrandt
+(0.0945) and Dali (0.0101); the Picasso ratio was unstable because its
+ORIGINAL baseline probability was only 0.0244. One retained Monet output
+failed the RGB standard-deviation sanity check (0.049 vs 0.08 minimum).
+User-provided paired previews showed washed-out Monet scenery, a sparse
+monochrome Rembrandt image, and repetitive marks in the Dali output. These
+observations are diagnostic, not a substitute for a formal blinded review.
+UCE v2 is therefore a failed candidate and must not be promoted or treated as
+evidence that retained styles still work. Further scenario generation should
+be paused while the method and preservation set are reviewed.

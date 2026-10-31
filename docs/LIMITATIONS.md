@@ -10,6 +10,10 @@
 - Small-sample FID is noisy. Reports emphasize KID, uncertainty, and sample counts.
 - Loss-based membership inference is an approximate proxy, not definitive evidence.
 - Closely related styles may cause collateral damage or classifier confusion.
+- The frozen weak UCE v2 candidate also showed severe collateral damage on
+  retained Monet, Rembrandt, and Dali previews in the Van Gogh formal scenario.
+  Its formal retention and image-sanity gate failed. No UCE v2 version is
+  verified or eligible for promotion on this evidence.
 - A visually different UCE output may also have damaged content. In the initial
   Van Gogh astronaut calibration, strengths 0.70 and 0.75 visibly lost the
   subject's face under UCE; 0.55 is only a provisional candidate pending
