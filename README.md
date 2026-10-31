@@ -31,4 +31,6 @@ The approved continuation in [`docs/PLAN.md`](docs/PLAN.md) adds isolated
 creator LoRAs with pseudonymous style strings. The CPU adapter-set foundation
 and token audit are in the repository; its first GPU gate is
 [`notebooks/19_train_modular_artist.ipynb`](notebooks/19_train_modular_artist.ipynb)
-for Van Gogh. No modular adapter has been trained or evaluated yet.
+for Van Gogh. The user reported 700/700 training iterations at 2.233 GiB
+peak VRAM; the adapter hash and generation quality remain to be checked in
+[`notebooks/20_modular_style_pilot.ipynb`](notebooks/20_modular_style_pilot.ipynb).

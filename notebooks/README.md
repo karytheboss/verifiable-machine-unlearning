@@ -50,6 +50,9 @@
 - `19_train_modular_artist.ipynb` — parameterized single-artist T4 training
   with pseudonymous captions, a four-step benchmark, Drive checkpoints, and
   fresh-runtime resume. Start with Van Gogh before parallel artist training.
+- `20_modular_style_pilot.ipynb` — eight paired BASE/ADAPTER images on a T4,
+  using the completed Van Gogh adapter, pseudonymous prompts and fixed seeds.
+  Its grid tests style learning and content usability before parallel runs.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

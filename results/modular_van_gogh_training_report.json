@@ -1,0 +1,10 @@
+{
+  "status": "user_reported_training_complete_artifact_hash_pending",
+  "artist_id": "vincent-van-gogh",
+  "source": "User-provided final cell output from notebooks/19_train_modular_artist.ipynb",
+  "steps_completed": 700,
+  "steps_planned": 700,
+  "reported_peak_vram_gib": 2.233,
+  "adapter_sha256": null,
+  "note": "The notebook reported training completion. The adapter file and hash have not been independently read in this repository. Generation quality and unlearning are not established."
+}

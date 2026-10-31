@@ -19,6 +19,13 @@ the adapter and optimizer checkpoint to
 the same artist. The notebook checks the frozen config before `--resume`.
 Send the final steps, VRAM and adapter hash. Validate generated style for this
 one artist before assigning the remaining nine runs across teammates.
+After the 700/700 Van Gogh training run, use
+[`notebooks/20_modular_style_pilot.ipynb`](../notebooks/20_modular_style_pilot.ipynb)
+in a fresh T4 runtime. Run setup, the four-step BENCHMARK, the paired
+eight-image generation cell, then display the grid and adapter hash. The
+notebook reads the completed adapter directly from Drive and verifies its
+training hash. Send the grid and final status; this is a style-learning
+quality gate, not revocation verification.
 
 ## Planned order
 

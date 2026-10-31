@@ -1,0 +1,19 @@
+run:
+  seeds: [20261102, 20261103]
+  benchmark_steps: 4
+  generation_steps: 22
+  max_minutes: 45
+model:
+  base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+  resolution: 512
+  guidance_scale: 7.5
+  img2img_strength: 0.55
+  safety_checker: disabled_for_research_dataset
+prompts:
+  txt2img: "a small riverside village at dusk, a painting in the style of {token}"
+  img2img: "an astronaut portrait, a painting in the style of {token}"
+content:
+  source_sha256: 88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5
+  source: scikit-image 0.25.2 NASA astronaut image
+output:
+  webp_quality: 78
