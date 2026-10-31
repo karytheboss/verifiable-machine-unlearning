@@ -81,3 +81,16 @@ observations are diagnostic, not a substitute for a formal blinded review.
 UCE v2 is therefore a failed candidate and must not be promoted or treated as
 evidence that retained styles still work. Further scenario generation should
 be paused while the method and preservation set are reviewed.
+
+## Context-preservation follow-up
+
+A bounded follow-up kept the weak v2 UCE strength fixed, added four generic
+content contexts per retained artist, and generated one paired harbor image
+each for Monet, Rembrandt, and Dali. User-provided previews showed prominent
+boats and detail missing from the Monet output and sparse, broken outlines in
+the Dali output. Rembrandt retained more recognizable structure but changed
+substantially. This pilot is visually unsuitable for expansion or promotion.
+Its numeric diagnostic report was not provided; no numeric result is inferred
+from the screenshots. With one seed per retained artist, these observations
+do not estimate a population-level failure rate. They do justify stopping
+this specific candidate before further GPU generation.

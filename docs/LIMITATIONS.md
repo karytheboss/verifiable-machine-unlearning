@@ -14,6 +14,9 @@
   retained Monet, Rembrandt, and Dali previews in the Van Gogh formal scenario.
   Its formal retention and image-sanity gate failed. No UCE v2 version is
   verified or eligible for promotion on this evidence.
+- Adding contextual preservation phrases in a later one-seed pilot did not
+  prevent visibly degraded retained Monet and Dali outputs. This candidate
+  was stopped without a formal metric claim or promotion.
 - A visually different UCE output may also have damaged content. In the initial
   Van Gogh astronaut calibration, strengths 0.70 and 0.75 visibly lost the
   subject's face under UCE; 0.55 is only a provisional candidate pending

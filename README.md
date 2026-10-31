@@ -17,8 +17,12 @@ Colab. The subset is stored in the team's Drive, not in this repository.
 
 ## Current status
 
-Phase 1 foundation is CPU-tested. The next GPU stage is the balanced ORIGINAL
-LoRA run in [`notebooks/03_train_original_lora.ipynb`](notebooks/03_train_original_lora.ipynb).
-The earlier trainer read only the first 700 artist-grouped manifest rows and
-must not be used as the ten-artist ORIGINAL. No WikiArt images or model
-checkpoints are stored in this repository.
+The CPU foundation, 1,200-image WikiArt subset, balanced 10-artist ORIGINAL
+LoRA, and three reference LoRAs have been built. UCE v1, frozen weak UCE v2,
+and a bounded context-preservation follow-up showed visual or measured
+collateral damage. None has passed the review gate or been promoted. The
+research result currently demonstrates why targeted editing needs explicit
+retention checks; it does not demonstrate successful unlearning. The local
+REPLAY app remains a mock workflow with honest diagnostic evidence, while
+LIVE arbitrary-upload inference is still unimplemented. No WikiArt images or
+model checkpoints are stored in this repository.

@@ -139,6 +139,9 @@ until a teammate executes the corresponding notebook and returns its outputs.
    CPU diagnostics. Send its report and three paired retention previews for
    review. A pilot pass does not authorize formal continuation; a new frozen
    evaluation plan and human review would still be needed.
+   The observed context pilot retained-style previews also failed visual
+   review. Do not expand or promote that candidate. Its numeric report has
+   not been imported into the repository.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 

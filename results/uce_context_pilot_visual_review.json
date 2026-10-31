@@ -1,0 +1,16 @@
+{
+  "status": "visual_retention_failure",
+  "source": "User-provided paired previews from notebooks/18_uce_context_pilot.ipynb",
+  "target_artist": "vincent-van-gogh",
+  "candidate": "context-preservation pilot",
+  "sample_size_per_retained_artist": 1,
+  "observations": {
+    "claude-monet": "The UNLEARNED harbor loses prominent boats and much scene detail compared with ORIGINAL.",
+    "rembrandt": "The UNLEARNED harbor remains recognizable but composition and lighting change substantially.",
+    "salvador-dali": "The UNLEARNED harbor is dominated by sparse outlines and broken scene details."
+  },
+  "decision": "DO_NOT_PROMOTE_OR_EXPAND_THIS_PILOT",
+  "promotion_allowed": false,
+  "numeric_metrics": "not_provided",
+  "note": "Visual diagnosis from three single-seed retained-style pairs. It is sufficient to stop expansion of this candidate, but does not establish population-level quality or forgetting."
+}

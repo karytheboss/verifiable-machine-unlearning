@@ -49,7 +49,8 @@ def add_request(artist: str, action: str) -> None:
 
 def render_replay_disclosure() -> None:
     st.info(
-        "REPLAY mode: workflow state is simulated and model outputs/metrics are not yet "
-        "available. No experimental result is claimed on this page."
+        "REPLAY mode: workflow state is simulated. Limited diagnostic evidence from "
+        "Colab is shown where available; no candidate has passed verification or "
+        "human promotion. Arbitrary-upload generation is unavailable locally."
     )
 
