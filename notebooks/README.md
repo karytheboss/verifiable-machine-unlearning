@@ -41,6 +41,8 @@
 - `16_evaluation_scenario_v2.ipynb` — clean v2 formal generation with new
   prompts/seeds and UCE v2 artifacts: 38 FULL or 28 PARTIAL outputs per artist,
   stored separately from the rejected pilot.
+- `17_validate_van_gogh_v2_cpu.ipynb` — CPU hash and metric gate for the first
+  38-image v2 scenario before the other nine artists may run in parallel.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

@@ -124,6 +124,12 @@ until a teammate executes the corresponding notebook and returns its outputs.
    310 images and the complete saved research-generation total remains 401.
    Do not parallelize the other nine until Van Gogh v2 passes its preview and
    formal metric validation.
+   Run [`notebooks/17_validate_van_gogh_v2_cpu.ipynb`](../notebooks/17_validate_van_gogh_v2_cpu.ipynb)
+   in a fresh CPU runtime. It validates all 38 hashes and gates target
+   probability/style reduction, img2img content, retained styles, and gross
+   image sanity. Only `PROCEED_REMAINING_SCENARIOS` authorizes parallel v2
+   generation; final promotion still requires all aggregate metrics, MIA, and
+   human review.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 
