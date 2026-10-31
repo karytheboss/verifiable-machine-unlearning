@@ -47,6 +47,9 @@
   gate. Benchmarks and builds one Van Gogh delta with contextual preservation,
   generates 12 diagnostic images, and reports target/retention/content proxies.
   Its outputs are tuning evidence, never formal verification or promotion.
+- `19_train_modular_artist.ipynb` — parameterized single-artist T4 training
+  with pseudonymous captions, a four-step benchmark, Drive checkpoints, and
+  fresh-runtime resume. Start with Van Gogh before parallel artist training.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

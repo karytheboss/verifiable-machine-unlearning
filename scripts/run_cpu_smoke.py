@@ -10,6 +10,7 @@ from verifiable_unlearning.domain.enums import RequestKind, ReviewDecision
 from verifiable_unlearning.domain.versioning import VersionKey
 from verifiable_unlearning.evaluation.stub import StubEvaluator
 from verifiable_unlearning.unlearning.stub import StubUnlearningStrategy
+from verifiable_unlearning.unlearning.modular import CreatorAdapter, ModularVersion, dataset_without_artists, derive_dataset_revision, verify_revocation
 from verifiable_unlearning.workflow.state_machine import RemovalWorkflow
 
 
@@ -102,7 +103,53 @@ def run_smoke_workflow() -> dict[str, object]:
         "audit_events": len(audit.records),
         "audit_valid": verify_chain(audit.records),
         "stub_evidence": True,
+        "modular": run_modular_smoke(),
     }
+
+
+def run_modular_smoke() -> dict[str, object]:
+    """Exercise logical tombstoning, dataset exclusion, review and escrow restore."""
+    catalog = {
+        "claude-monet": CreatorAdapter("claude-monet", "zst03", "a" * 64, "train-monet"),
+        "salvador-dali": CreatorAdapter("salvador-dali", "zst04", "b" * 64, "train-dali"),
+    }
+    artworks = {"monet-train": "claude-monet", "dali-train": "salvador-dali"}
+    _, old_dataset = dataset_without_artists(artworks, [])
+    revision = derive_dataset_revision(previous_number=1, previous_hash=old_dataset,
+                                       artwork_artist=artworks, revoked_artists=["claude-monet"])
+    retained, new_dataset = revision.kept_artworks, revision.manifest_hash
+    original = ModularVersion.create(base_model_id="sd15", dataset_version_hash=old_dataset,
+                                     granted_artists=catalog, catalog=catalog)
+    candidate = ModularVersion.create(base_model_id="sd15", dataset_version_hash=new_dataset,
+                                      granted_artists=["salvador-dali"], catalog=catalog)
+    checks = verify_revocation(original, candidate, "claude-monet", catalog)
+    if not all(checks.values()) or retained != ("dali-train",):
+        raise AssertionError("Modular exactness checks failed")
+    # The governance gate is still explicit even when structural checks pass.
+    workflow = RemovalWorkflow(request_id="modular-revoke", kind=RequestKind.REVOKE,
+                               target_artists=("claude-monet",), before_revoked=())
+    workflow.validate(); workflow.record_impact_analysis(); workflow.start_unlearning()
+    workflow.register_candidate(); workflow.complete_verification(StubEvaluator().evaluate(has_reference=True).level)
+    workflow.review(ReviewDecision.APPROVED); workflow.promote()
+    modular_audit = AuditChain()
+    modular_audit.append(event_type="adapter.tombstoned", entity_type="adapter",
+                         entity_id="claude-monet", actor="cpu-smoke",
+                         payload={"sha256": catalog["claude-monet"].sha256,
+                                  "removed_from_active_set": True, "escrow_retained": True})
+    modular_audit.append(event_type="dataset.derived", entity_type="dataset_version",
+                         entity_id=new_dataset, actor="cpu-smoke",
+                         payload={"parent": old_dataset, "version_number": revision.number})
+    modular_audit.append(event_type="model.promoted", entity_type="model_version",
+                         entity_id=candidate.version_hash, actor="human-reviewer",
+                         payload={"structural_checks": checks, "simulated": True})
+    restored = ModularVersion.create(base_model_id="sd15", dataset_version_hash=old_dataset,
+                                     granted_artists=catalog, catalog=catalog)
+    return {"structural_checks": checks, "reviewed_status": workflow.status.value,
+            "revoked_adapter_tombstoned": "claude-monet" not in candidate.granted_artists,
+            "regrant_restored_original_identity": restored.version_hash == original.version_hash,
+            "dataset_revision_number": revision.number,
+            "audit_valid": verify_chain(modular_audit.records),
+            "simulated": True}
 
 
 def main() -> None:

@@ -1,0 +1,158 @@
+{
+  "base_model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "tokenizer_class": "CLIPTokenizer",
+  "tokens": {
+    "vincent-van-gogh": {
+      "text": "zst01",
+      "ids": [
+        89,
+        545,
+        271,
+        272
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "1</w>"
+      ]
+    },
+    "pierre-auguste-renoir": {
+      "text": "zst02",
+      "ids": [
+        89,
+        545,
+        271,
+        273
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "2</w>"
+      ]
+    },
+    "claude-monet": {
+      "text": "zst03",
+      "ids": [
+        89,
+        545,
+        271,
+        274
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "3</w>"
+      ]
+    },
+    "salvador-dali": {
+      "text": "zst04",
+      "ids": [
+        89,
+        545,
+        271,
+        275
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "4</w>"
+      ]
+    },
+    "pablo-picasso": {
+      "text": "zst05",
+      "ids": [
+        89,
+        545,
+        271,
+        276
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "5</w>"
+      ]
+    },
+    "marc-chagall": {
+      "text": "zst06",
+      "ids": [
+        89,
+        545,
+        271,
+        277
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "6</w>"
+      ]
+    },
+    "henri-matisse": {
+      "text": "zst07",
+      "ids": [
+        89,
+        545,
+        271,
+        278
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "7</w>"
+      ]
+    },
+    "camille-pissarro": {
+      "text": "zst08",
+      "ids": [
+        89,
+        545,
+        271,
+        279
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "8</w>"
+      ]
+    },
+    "rembrandt": {
+      "text": "zst09",
+      "ids": [
+        89,
+        545,
+        271,
+        280
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "0</w>",
+        "9</w>"
+      ]
+    },
+    "paul-cezanne": {
+      "text": "zst10",
+      "ids": [
+        89,
+        545,
+        272,
+        271
+      ],
+      "pieces": [
+        "z",
+        "st</w>",
+        "1</w>",
+        "0</w>"
+      ]
+    }
+  },
+  "unique_encodings": true,
+  "note": "Token sequences are pseudonymous, not necessarily single vocabulary tokens. Image efficacy requires GPU validation."
+}

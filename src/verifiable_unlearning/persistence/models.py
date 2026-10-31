@@ -104,6 +104,27 @@ class DatasetVersionArtwork(Base):
     processed_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
+class DatasetVersionExclusion(Base):
+    """Artists omitted from a derived dataset, without mutating its parent."""
+
+    __tablename__ = "dataset_version_exclusions"
+
+    dataset_version_id: Mapped[str] = mapped_column(ForeignKey("dataset_versions.id"), primary_key=True)
+    artist_id: Mapped[str] = mapped_column(ForeignKey("artists.id"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.id"), nullable=False)
+
+
+class DatasetVersionDerivation(Base):
+    """Explicit n+1 parent link for modular dataset-exclusion versions."""
+
+    __tablename__ = "dataset_version_derivations"
+
+    child_dataset_version_id: Mapped[str] = mapped_column(ForeignKey("dataset_versions.id"), primary_key=True)
+    parent_dataset_version_id: Mapped[str] = mapped_column(ForeignKey("dataset_versions.id"), nullable=False)
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.id"), nullable=False)
+
+
 class RemovalRequest(Base):
     __tablename__ = "requests"
 
@@ -346,6 +367,28 @@ class Artifact(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     media_type: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class CreatorAdapterArtifact(Base):
+    """One independently trained creator adapter; escrow is not an active route."""
+
+    __tablename__ = "creator_adapter_artifacts"
+
+    artifact_id: Mapped[str] = mapped_column(ForeignKey("artifacts.id"), primary_key=True)
+    artist_id: Mapped[str] = mapped_column(ForeignKey("artists.id"), nullable=False)
+    training_run_id: Mapped[str] = mapped_column(ForeignKey("training_runs.id"), nullable=False)
+    pseudonymous_token: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    escrow_uri: Mapped[str | None] = mapped_column(Text)
+
+
+class ModelVersionAdapter(Base):
+    """Only rows here are eligible for serving in a particular model version."""
+
+    __tablename__ = "model_version_adapters"
+
+    model_version_id: Mapped[str] = mapped_column(ForeignKey("model_versions.id"), primary_key=True)
+    artist_id: Mapped[str] = mapped_column(ForeignKey("artists.id"), primary_key=True)
+    adapter_artifact_id: Mapped[str] = mapped_column(ForeignKey("creator_adapter_artifacts.artifact_id"), nullable=False)
 
 
 class LineageEdge(Base):

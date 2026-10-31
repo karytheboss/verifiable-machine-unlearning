@@ -1,0 +1,12 @@
+base_model: stable-diffusion-v1-5/stable-diffusion-v1-5
+artists:
+  vincent-van-gogh: zst01
+  pierre-auguste-renoir: zst02
+  claude-monet: zst03
+  salvador-dali: zst04
+  pablo-picasso: zst05
+  marc-chagall: zst06
+  henri-matisse: zst07
+  camille-pissarro: zst08
+  rembrandt: zst09
+  paul-cezanne: zst10

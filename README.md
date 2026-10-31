@@ -26,3 +26,9 @@ retention checks; it does not demonstrate successful unlearning. The local
 REPLAY app remains a mock workflow with honest diagnostic evidence, while
 LIVE arbitrary-upload inference is still unimplemented. No WikiArt images or
 model checkpoints are stored in this repository.
+
+The approved continuation in [`docs/PLAN.md`](docs/PLAN.md) adds isolated
+creator LoRAs with pseudonymous style strings. The CPU adapter-set foundation
+and token audit are in the repository; its first GPU gate is
+[`notebooks/19_train_modular_artist.ipynb`](notebooks/19_train_modular_artist.ipynb)
+for Van Gogh. No modular adapter has been trained or evaluated yet.

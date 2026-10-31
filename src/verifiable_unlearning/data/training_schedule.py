@@ -13,20 +13,21 @@ def select_training_records(
     required_split: str,
     expected_total: int,
     exclude_artist: str | None = None,
+    expected_artists: int = 10,
 ) -> list[Mapping[str, object]]:
     """Select training rows and omit a reference target before any GPU caching."""
     all_train = [record for record in manifest if record.get("split") == required_split]
     if len(all_train) != expected_total:
         raise ValueError(f"Expected {expected_total} train rows, got {len(all_train)}")
     artist_ids = {record.get("artist_id") for record in all_train}
-    if len(artist_ids) != 10:
-        raise ValueError(f"Expected ten training artists, found {len(artist_ids)}")
+    if len(artist_ids) != expected_artists:
+        raise ValueError(f"Expected {expected_artists} training artists, found {len(artist_ids)}")
     if exclude_artist is not None and exclude_artist not in artist_ids:
         raise ValueError(f"Excluded artist is not in the training subset: {exclude_artist}")
     selected = [
         record for record in all_train if record.get("artist_id") != exclude_artist
     ]
-    if exclude_artist is not None and len(selected) != expected_total * 9 // 10:
+    if exclude_artist is not None and len(selected) != expected_total * (expected_artists - 1) // expected_artists:
         raise ValueError("Reference set must contain exactly nine complete artist splits")
     return selected
 

@@ -3,6 +3,11 @@
 - This is a small university research prototype, not a production compliance system.
 - Creator consent and revocation are simulated for demonstrating the mechanism.
 - The project makes no legal determination about copyright, ownership, or valid claims.
+- Modular removal is exact only for this project's isolated LoRA contribution.
+  The frozen SD1.5 base may still generate famous-artist traits; dropping an
+  adapter cannot remove that pretraining knowledge.
+- Demo re-grant uses a labelled escrow adapter copy. Real deletion would need
+  to purge it and cached derivatives, then retrain after renewed permission.
 - UCE and the selected metrics cannot prove complete elimination of a concept.
 - ORIGINAL is Stable Diffusion 1.5 plus a small LoRA, not a foundation model trained here.
 - Only three artists receive FULL verification with independently trained references.

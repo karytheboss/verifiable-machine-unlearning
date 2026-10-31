@@ -22,6 +22,10 @@ class SchemaTests(TestCase):
             "evaluations",
             "generation_logs",
             "audit_events",
+            "creator_adapter_artifacts",
+            "model_version_adapters",
+            "dataset_version_exclusions",
+            "dataset_version_derivations",
         }
         self.assertTrue(required.issubset(names), required - names)
 

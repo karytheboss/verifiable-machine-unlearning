@@ -21,6 +21,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--cache-dir", type=Path, required=True)
     p.add_argument("--exclude-artist", type=str)
+    p.add_argument("--only-artist", type=str, help="Train an isolated adapter from a single-artist pseudonymous manifest")
     p.add_argument("--resume", action="store_true")
     return p.parse_args()
 
@@ -56,11 +57,17 @@ def main() -> None:
         required_split=str(c["data"]["required_split"]),
         expected_total=int(c["data"]["expected_records"]),
         exclude_artist=a.exclude_artist,
+        expected_artists=int(c["data"].get("expected_artists", 10)),
     )
+    if a.only_artist:
+        if a.exclude_artist or len(records) != 100 or {r["artist_id"] for r in records} != {a.only_artist}:
+            raise ValueError("Isolated training needs exactly 100 train rows for --only-artist")
+        if any(a.only_artist in str(r["caption"]).lower() for r in records):
+            raise ValueError("Artist ID leaked into an isolated training caption")
     steps = int(c["optimization"]["max_train_steps"])
     schedule = balanced_artist_schedule(records, steps=steps, seed=seed)
     exposure = artist_exposure(records, schedule)
-    expected_artists = 9 if a.exclude_artist else 10
+    expected_artists = 1 if a.only_artist else (9 if a.exclude_artist else 10)
     if len(exposure) != expected_artists or max(exposure.values()) - min(exposure.values()) > 1:
         raise ValueError(f"Expected balanced exposure for {expected_artists} artists, got {exposure}")
     if a.exclude_artist and a.exclude_artist in exposure:
@@ -102,10 +109,9 @@ def main() -> None:
             print(f"Cache: {i + 1}/{len(records)} checked ({cached_count} reused)", flush=True)
     del vae, text_encoder; torch.cuda.empty_cache()
     print("Cache ready. Beginning LoRA training.", flush=True)
-    adapter_name = (
-        f"reference_{a.exclude_artist}_lora.safetensors"
-        if a.exclude_artist else "original_lora.safetensors"
-    )
+    adapter_name = (f"adapter_{a.only_artist}.safetensors" if a.only_artist else
+                    f"reference_{a.exclude_artist}_lora.safetensors" if a.exclude_artist else
+                    "original_lora.safetensors")
     start = 0; ckpt = out / "checkpoint.pt"; adapter = out / adapter_name
     previous_metrics: dict[str, Any] = {}
     if a.resume and ckpt.exists():
@@ -116,6 +122,7 @@ def main() -> None:
             state.get("schedule_sha256") != schedule_hash
             or state.get("manifest_sha256") != manifest_hash
             or state.get("excluded_artist") != a.exclude_artist
+            or state.get("only_artist") != a.only_artist
         ):
             raise ValueError("Checkpoint belongs to a different training schedule or dataset")
         set_peft_model_state_dict(unet, load_file(adapter))
@@ -162,6 +169,7 @@ def main() -> None:
                 "schedule_sha256": schedule_hash,
                 "manifest_sha256": manifest_hash,
                 "excluded_artist": a.exclude_artist,
+                "only_artist": a.only_artist,
             }, ckpt)
             (out/"training_metrics.json").write_text(json.dumps({
                 "steps_completed": step + 1,
@@ -172,6 +180,7 @@ def main() -> None:
                 "schedule_sha256": schedule_hash,
                 "manifest_sha256": manifest_hash,
                 "excluded_artist": a.exclude_artist,
+                "only_artist": a.only_artist,
                 "adapter_sha256": sha256_file(adapter),
             }, indent=2))
         if budget_reached:

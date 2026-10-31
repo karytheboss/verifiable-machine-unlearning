@@ -3,6 +3,23 @@
 This runbook tracks the runnable Colab stages. GPU outcomes remain unverified
 until a teammate executes the corresponding notebook and returns its outputs.
 
+## Modular-method continuation
+
+The UCE candidates remain rejected evidence. The CPU token audit at
+`results/modular_token_audit.json` found ten distinct pseudonymous CLIP
+tokenizer encodings; each is a four-piece sequence. Style learning still needs
+GPU validation. Run [`notebooks/19_train_modular_artist.ipynb`](../notebooks/19_train_modular_artist.ipynb)
+with `ARTIST='vincent-van-gogh'` first in a fresh T4 runtime. Enable the
+existing read-only `GITHUB_TOKEN` secret. Run cells in order: setup derives
+100 pseudonymous captions and copies only that artist's train images to
+`/content`; BENCHMARK measures four optimizer steps and VRAM; training saves
+the adapter and optimizer checkpoint to
+`MyDrive/verifiable-unlearning/checkpoints/modular/vincent-van-gogh/` every
+100 training iterations. After interruption, use a fresh T4 runtime and rerun all cells with
+the same artist. The notebook checks the frozen config before `--resume`.
+Send the final steps, VRAM and adapter hash. Validate generated style for this
+one artist before assigning the remaining nine runs across teammates.
+
 ## Planned order
 
 1. Run [`notebooks/00_wikiart_label_audit.ipynb`](../notebooks/00_wikiart_label_audit.ipynb)

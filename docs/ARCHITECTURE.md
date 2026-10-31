@@ -8,11 +8,14 @@ bounded Colab jobs.
 
 ## Model-version invariant
 
-Every model version is defined by one immutable ORIGINAL model and the exact set
-of revoked artists. UCE recomputes an edit from ORIGINAL for each distinct set.
-It never chains edits. The canonical revoked-set hash and UCE configuration hash
-form the cache key. Re-granting removes an artist from the set and either reuses
-the matching cached version or recomputes it from ORIGINAL.
+The legacy UCE baseline defines a candidate from immutable monolithic ORIGINAL
+and a revoked-artist set, never a chain of edits. Its failed evidence remains.
+The modular method defines a version by frozen SD1.5 base, derived dataset
+manifest hash and the sorted granted artist-to-adapter hashes. A revocation
+removes the artist's adapter from the active set and creates dataset version
+n+1 excluding that artist's training data. Remaining adapters are byte-identical.
+An escrow copy exists only for simulated re-grant and is never a serving route.
+Neither method can remove artist knowledge already in SD1.5 pretraining.
 
 ## Promotion transaction
 
