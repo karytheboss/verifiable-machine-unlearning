@@ -24,6 +24,9 @@
 - `10_calibration_metrics_cpu.ipynb` — CPU-only exploratory CLIP style-prompt
   margin and DINOv2 content similarity for those three strengths. One image per
   cell is not a statistically valid verification result.
+- `11_artist_probe.ipynb` — pinned CLIP/DINOv2 embedding extraction for all
+  1,200 real subset images, followed by CPU linear probes on the 100/20
+  train/held-out artist splits and a preregistered separability gate.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

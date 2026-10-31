@@ -1,0 +1,26 @@
+run:
+  seed: 20261005
+  benchmark_images: 32
+  max_minutes: 45
+data:
+  manifest: manifest.jsonl
+  expected_manifest_sha256: 82741911b2be572d63c2cd9cbd6243a6df1e4e7b3bc4c72d6631a543d09680ce
+  expected_records: 1200
+  train_split: artist_train
+  heldout_split: artist_heldout
+models:
+  clip:
+    id: openai/clip-vit-base-patch32
+    revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+    dimension: 512
+  dino:
+    id: facebook/dinov2-small
+    revision: ed25f3a31f01632728cabb09d1542f84ab7b0056
+    dimension: 384
+probe:
+  c_values: [0.01, 0.1, 1.0, 10.0]
+  folds: 5
+  macro_f1_min: 0.55
+  full_artist_recall_min: 0.50
+  neighbour_pair_confusion_max: 0.30
+  neighbour_artists: [claude-monet, pierre-auguste-renoir, camille-pissarro, paul-cezanne]

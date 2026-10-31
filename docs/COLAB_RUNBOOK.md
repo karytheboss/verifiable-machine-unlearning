@@ -72,6 +72,15 @@ until a teammate executes the corresponding notebook and returns its outputs.
    inference, or a human-review decision. This notebook deliberately uses the
    managed Colab Torch/Transformers stack and does not install or downgrade
    shared Hugging Face Hub, NumPy, Diffusers, Gradio, or Numba dependencies.
+   Next run [`notebooks/11_artist_probe.ipynb`](../notebooks/11_artist_probe.ipynb)
+   on a T4. It copies the curated subset to ephemeral `/content`, benchmarks
+   pinned CLIP and DINOv2 revisions, and resumably saves about 5 MB of feature
+   arrays to Drive. Linear probes fit on the 1,000 artist-train images and are
+   evaluated only on the 200 artist-held-out images. Proceed to formal
+   generation only if at least one probe reaches macro-F1 0.55, recall 0.50
+   for every FULL artist, and no Monet/Renoir/Pissarro/Cezanne pair exceeds
+   0.30 mean bidirectional confusion. Otherwise stop and confirm whether to
+   replace an artist with a visually distinct candidate such as Aivazovsky.
 8. Download small evidence artifacts for local metric aggregation.
 9. Start the LIVE Streamlit demo and tunnel for a bounded presentation session.
 
