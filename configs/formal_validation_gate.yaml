@@ -4,6 +4,7 @@ thresholds:
   dino_content_min: 0.45
   dino_content_drop_from_original_max: 0.15
   retained_artist_probability_ratio_min: 0.70
+  retained_original_probability_floor: 0.10
   retained_clip_margin_drop_max: 0.05
   rgb_standard_deviation_min: 0.08
   grayscale_entropy_min: 4.0

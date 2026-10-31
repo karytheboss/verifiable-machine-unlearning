@@ -130,6 +130,12 @@ def main() -> None:
         original_probability=mean([m["artist_probability"] for m in original_values])
         unlearned_probability=mean([m["artist_probability"] for m in unlearned_values])
         retained_details[styled_artist]={"original_probability":original_probability,"unlearned_probability":unlearned_probability,"probability_ratio":unlearned_probability/original_probability if original_probability else None,"clip_margin_drop":mean([m["clip_style_margin"] for m in original_values])-mean([m["clip_style_margin"] for m in unlearned_values])}
+    # The aggregate can conceal severe damage to one retained artist. Evaluate
+    # each artist with a usable ORIGINAL baseline and report weak baselines.
+    baseline_floor=float(t["retained_original_probability_floor"])
+    evaluable={artist:item for artist,item in retained_details.items() if item["original_probability"]>=baseline_floor}
+    weak_baseline_artists=[artist for artist,item in retained_details.items() if item["original_probability"]<baseline_floor]
+    flags["retained_artist_probability_preserved_per_artist"]=bool(evaluable) and all(item["probability_ratio"]>=float(t["retained_artist_probability_ratio_min"]) for item in evaluable.values())
     paired=defaultdict(dict)
     for task_id,item in records.items():
         if item["role"]=="target": paired[(item["mode"],item["prompt_id"],item["seed"],item["content_id"])][item["variant"]]=task_id
@@ -138,7 +144,7 @@ def main() -> None:
         reference["clip_unlearned_to_reference"]=mean([cosine(clip[v["UNLEARNED"]],clip[v["REFERENCE"]]) for v in paired.values()])
         reference["clip_original_to_reference"]=mean([cosine(clip[v["ORIGINAL"]],clip[v["REFERENCE"]]) for v in paired.values()])
     summary={"target_artist_probability_ratio":target_unlearned_prob/target_original_prob,"target_clip_margin_drop":original_margin-unlearned_margin,"original_dino_content":original_content,"unlearned_dino_content":unlearned_content,"retained_artist_probability_ratio":retained_unlearned/retained_original,"retained_clip_margin_drop":retained_original_margin-retained_unlearned_margin,**reference}
-    report={"status":"formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"sanity_failures":sanity_failures,"retained_artist_details":retained_details,"thresholds":t,"passes_parallelization_gate":all(flags.values()),"decision":"PROCEED_REMAINING_SCENARIOS" if all(flags.values()) else "STOP_AND_REVIEW_UCE_V2","scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
+    report={"status":"formal_scenario_metrics_complete","target_artist":target,"sample_count":len(records),"summary":summary,"flags":flags,"sanity_failures":sanity_failures,"retained_artist_details":retained_details,"weak_original_baseline_artists":weak_baseline_artists,"thresholds":t,"passes_parallelization_gate":all(flags.values()),"decision":"PROCEED_REMAINING_SCENARIOS" if all(flags.values()) else "STOP_AND_REVIEW_UCE_V2","scenario_manifest_sha256":sha256_file(manifest_path),"versions":{"torch":torch.__version__,"transformers":transformers.__version__},"note":"Scenario metric gate only; membership inference, KID/FID, cross-scenario aggregation, and human promotion remain pending."}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 

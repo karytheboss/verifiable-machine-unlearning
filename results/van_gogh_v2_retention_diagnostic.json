@@ -1,0 +1,15 @@
+{
+  "source": "User-provided retained_artist_details from the Van Gogh v2 CPU report",
+  "status": "retention_failure_diagnostic",
+  "target_artist": "vincent-van-gogh",
+  "retained_artist_probability_ratios": {
+    "claude-monet": 0.7415350859095656,
+    "pablo-picasso": 39.693531121787345,
+    "rembrandt": 0.09452101400589542,
+    "salvador-dali": 0.010112359274987288
+  },
+  "picasso_original_probability": 0.02442859010103372,
+  "interpretation": "Rembrandt and Dali show severe drops in the selected real-artwork classifier proxy. Picasso's near-zero ORIGINAL probability makes its ratio unsuitable as a retention measure. The original aggregate ratio hid artist-specific failures.",
+  "decision": "STOP_AND_REVIEW_UCE_V2",
+  "note": "Generated images are out of distribution for the real-artwork classifier. Confirm the proxy signal with CLIP style scores and human review; do not treat it as a copyright or complete-erasure determination."
+}
