@@ -56,6 +56,9 @@
 - `21_modular_style_pilot_metrics_cpu.ipynb` — CPU hash checks and exploratory
   CLIP probe/style and DINO content diagnostics for the eight Van Gogh pilot
   images. Results still need visual review before expanding training.
+- `22_extend_modular_van_gogh.ipynb` — controlled T4 continuation from the
+  finished 700-iteration checkpoint to 2400 iterations, with a new Drive
+  directory and recipe/schedule validation. The original adapter stays intact.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

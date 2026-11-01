@@ -1,0 +1,16 @@
+{
+  "source": "User-provided final output of notebooks/21_modular_style_pilot_metrics_cpu.ipynb",
+  "status": "small_style_pilot_diagnostics",
+  "artist_id": "vincent-van-gogh",
+  "adapter_sha256": "ca0c7bcf87d65d0662f0e2c35c5509ae51259fa00edca5751ba9138282ae9786",
+  "n_per_variant_mode": 2,
+  "summary": {
+    "txt2img_artist_probe_probability": {"base": 0.019662721062332352, "adapter": 0.03460609351020902},
+    "txt2img_clip_artist_margin": {"base": -0.05488727671400326, "adapter": -0.050495718467316444},
+    "img2img_artist_probe_probability": {"base": 0.2528940145886154, "adapter": 0.3699769454092111},
+    "img2img_clip_artist_margin": {"base": -0.03258051259457227, "adapter": -0.023767238436921162},
+    "img2img_dino_input_cosine": {"base": 0.5835339099924541, "adapter": 0.6116574957838713}
+  },
+  "decision": "DO_NOT_PARALLELIZE_ARTIST_TRAINING_YET",
+  "note": "Directions improve, but target style signal is weak and CLIP margins remain negative. Two seeds per mode and a real-WikiArt probe on generated outputs are exploratory only."
+}

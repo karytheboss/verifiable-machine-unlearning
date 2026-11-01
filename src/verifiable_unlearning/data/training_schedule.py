@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import hashlib
+import json
 from random import Random
 from typing import Mapping, Sequence
 
@@ -73,3 +75,18 @@ def artist_exposure(
     """Summarize how many training examples each artist receives."""
     counts = Counter(str(records[index]["artist_id"]) for index in schedule)
     return dict(sorted(counts.items()))
+
+
+def extension_parent_schedule_hash(
+    parent_config: Mapping[str, object], new_config: Mapping[str, object],
+    *, checkpoint_step: int, records: Sequence[Mapping[str, object]], seed: int,
+) -> str:
+    """Validate a completed parent recipe and hash its schedule prefix."""
+    parent = json.loads(json.dumps(parent_config))
+    current = json.loads(json.dumps(new_config))
+    old_steps = int(parent["optimization"].pop("max_train_steps"))
+    new_steps = int(current["optimization"].pop("max_train_steps"))
+    if parent != current or old_steps >= new_steps or checkpoint_step != old_steps:
+        raise ValueError("Step extension must preserve the completed parent recipe")
+    previous = balanced_artist_schedule(records, steps=old_steps, seed=seed)
+    return hashlib.sha256(json.dumps(previous, separators=(",", ":")).encode("ascii")).hexdigest()

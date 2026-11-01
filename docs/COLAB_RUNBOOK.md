@@ -33,6 +33,16 @@ in a fresh **CPU runtime**. It validates all eight image hashes and computes
 exploratory CLIP artist-probe/style and DINO content diagnostics, writing a
 small JSON to Drive. Send its final summary for human quality review. Two
 seeds per mode are not a formal forgetting result.
+The reported CPU pilot scores improved slightly but left the artist CLIP
+margins negative. The displayed images did not establish a strong Van Gogh
+style, so do not parallelize nine artists. For one controlled duration test,
+run [`notebooks/22_extend_modular_van_gogh.ipynb`](../notebooks/22_extend_modular_van_gogh.ipynb)
+on a fresh T4. It benchmarks, copies the completed 700-iteration adapter and
+optimizer state into a new Drive directory, and extends the *same* recipe to
+2400 iterations (600 optimizer updates total). It never overwrites the 700
+baseline. Resume in another fresh T4 session if the 50-minute cap is reached.
+Send the final step count, VRAM and hash. A subsequent paired quality check is
+still required before training the other artists.
 
 ## Planned order
 

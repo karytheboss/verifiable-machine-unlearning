@@ -31,7 +31,9 @@ The approved continuation in [`docs/PLAN.md`](docs/PLAN.md) adds isolated
 creator LoRAs with pseudonymous style strings. The CPU adapter-set foundation
 and token audit are in the repository. The user reported 700/700 Van Gogh
 training iterations at 2.233 GiB peak VRAM. Its eight-image style pilot
-completed on Colab, but the first-seed
-screenshots are inconclusive for style learning. Run the
-[`CPU pilot diagnostics`](notebooks/21_modular_style_pilot_metrics_cpu.ipynb)
-before training other artists. No modular revocation has been verified.
+completed on Colab, but the first-seed screenshots are inconclusive for style
+learning. The [CPU pilot diagnostics](notebooks/21_modular_style_pilot_metrics_cpu.ipynb)
+reported only small style-signal gains
+over BASE at two seeds per mode. The next bounded gate is a duration-only
+[Van Gogh continuation](notebooks/22_extend_modular_van_gogh.ipynb) before
+any parallel artist training. No modular revocation has been verified.

@@ -9,6 +9,7 @@ import yaml
 from verifiable_unlearning.data.training_schedule import (
     artist_exposure,
     balanced_artist_schedule,
+    extension_parent_schedule_hash,
     select_training_records,
 )
 from verifiable_unlearning.data.wikiart_subset import sha256_bytes, sha256_file
@@ -22,6 +23,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--cache-dir", type=Path, required=True)
     p.add_argument("--exclude-artist", type=str)
     p.add_argument("--only-artist", type=str, help="Train an isolated adapter from a single-artist pseudonymous manifest")
+    p.add_argument("--parent-config", type=Path, help="Frozen earlier recipe when extending its completed step count")
     p.add_argument("--resume", action="store_true")
     return p.parse_args()
 
@@ -118,8 +120,14 @@ def main() -> None:
         if not adapter.is_file():
             raise FileNotFoundError(f"Checkpoint exists but adapter is missing: {adapter}")
         state = torch.load(ckpt, map_location="cpu", weights_only=False)
+        accepted_schedule_hash = schedule_hash
+        if a.parent_config is not None and state.get("schedule_sha256") != schedule_hash:
+            parent = yaml.safe_load(a.parent_config.read_text())
+            accepted_schedule_hash = extension_parent_schedule_hash(
+                parent, c, checkpoint_step=int(state.get("step", -1)), records=records, seed=seed
+            )
         if (
-            state.get("schedule_sha256") != schedule_hash
+            state.get("schedule_sha256") != accepted_schedule_hash
             or state.get("manifest_sha256") != manifest_hash
             or state.get("excluded_artist") != a.exclude_artist
             or state.get("only_artist") != a.only_artist
