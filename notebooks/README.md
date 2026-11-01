@@ -53,6 +53,9 @@
 - `20_modular_style_pilot.ipynb` — eight paired BASE/ADAPTER images on a T4,
   using the completed Van Gogh adapter, pseudonymous prompts and fixed seeds.
   Its grid tests style learning and content usability before parallel runs.
+- `21_modular_style_pilot_metrics_cpu.ipynb` — CPU hash checks and exploratory
+  CLIP probe/style and DINO content diagnostics for the eight Van Gogh pilot
+  images. Results still need visual review before expanding training.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

@@ -26,6 +26,13 @@ eight-image generation cell, then display the grid and adapter hash. The
 notebook reads the completed adapter directly from Drive and verifies its
 training hash. Send the grid and final status; this is a style-learning
 quality gate, not revocation verification.
+The first eight-image Van Gogh style pilot completed, but its displayed
+astronaut pair changed little. Before training other artists, run
+[`notebooks/21_modular_style_pilot_metrics_cpu.ipynb`](../notebooks/21_modular_style_pilot_metrics_cpu.ipynb)
+in a fresh **CPU runtime**. It validates all eight image hashes and computes
+exploratory CLIP artist-probe/style and DINO content diagnostics, writing a
+small JSON to Drive. Send its final summary for human quality review. Two
+seeds per mode are not a formal forgetting result.
 
 ## Planned order
 

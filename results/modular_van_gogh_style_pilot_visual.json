@@ -1,0 +1,13 @@
+{
+  "status": "generation_complete_quality_pending",
+  "artist_id": "vincent-van-gogh",
+  "source": "User-provided notebook 20 console output and first-seed comparison grid screenshots",
+  "generated_images_reported": 8,
+  "reported_peak_vram_gib": 2.627,
+  "visual_observations": {
+    "txt2img": "The adapter output differs substantially from BASE, with muted brown-gray tones; the displayed pair alone does not establish recognizably Van Gogh-like style.",
+    "img2img": "The astronaut remains recognizable, but the displayed ADAPTER image is visually close to BASE."
+  },
+  "decision": "CPU_DIAGNOSTICS_AND_HUMAN_STYLE_REVIEW_REQUIRED",
+  "note": "Only first-seed screenshots were provided. The eight original image files and numeric pilot metrics remain on Drive and are not imported into this repository. No other artist training is authorized by this observation."
+}

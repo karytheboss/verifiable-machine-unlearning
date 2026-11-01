@@ -29,8 +29,9 @@ model checkpoints are stored in this repository.
 
 The approved continuation in [`docs/PLAN.md`](docs/PLAN.md) adds isolated
 creator LoRAs with pseudonymous style strings. The CPU adapter-set foundation
-and token audit are in the repository; its first GPU gate is
-[`notebooks/19_train_modular_artist.ipynb`](notebooks/19_train_modular_artist.ipynb)
-for Van Gogh. The user reported 700/700 training iterations at 2.233 GiB
-peak VRAM; the adapter hash and generation quality remain to be checked in
-[`notebooks/20_modular_style_pilot.ipynb`](notebooks/20_modular_style_pilot.ipynb).
+and token audit are in the repository. The user reported 700/700 Van Gogh
+training iterations at 2.233 GiB peak VRAM. Its eight-image style pilot
+completed on Colab, but the first-seed
+screenshots are inconclusive for style learning. Run the
+[`CPU pilot diagnostics`](notebooks/21_modular_style_pilot_metrics_cpu.ipynb)
+before training other artists. No modular revocation has been verified.
