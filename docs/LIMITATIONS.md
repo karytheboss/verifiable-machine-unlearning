@@ -1,5 +1,9 @@
 # Limitations
 
+Application update (2 November 2026): the persistent workflow and LIVE inference
+backend are now implemented. The T4 acceptance run is pending; see
+[DEPLOYMENT.md](DEPLOYMENT.md). The experimental limitations below remain.
+
 The experimental scope was frozen on 1 November 2026. Only Van Gogh has an
 isolated modular adapter, and only its paired style pilot was measured. Its
 two-seed scores are mixed and do not validate a modular removal. The other

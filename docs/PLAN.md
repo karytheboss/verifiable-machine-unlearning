@@ -1,5 +1,11 @@
 # Modular unlearning continuation plan
 
+Application work resumed on 2 November at the user's request: replace mock UI
+actions with persistent governance and connect the existing ORIGINAL adapter
+to LIVE generation and UCE previews. No retraining is required. Deployment
+instructions and the remaining GPU acceptance gate are in
+[DEPLOYMENT.md](DEPLOYMENT.md).
+
 > **Scope freeze, 1 November 2026:** The user stopped additional training and
 > tuning. This document records the earlier research plan; its remaining GPU
 > jobs are deferred and are not completion claims. The final scoped result is

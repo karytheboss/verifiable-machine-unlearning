@@ -17,13 +17,21 @@ Colab. The subset is stored in the team's Drive, not in this repository.
 
 ## Final prototype status
 
+**Application update, 2 November 2026:** The entry point now connects to a
+persistent request/review/audit service and a real T4 inference backend.
+See [DEPLOYMENT.md](docs/DEPLOYMENT.md) and
+[notebook 25](notebooks/25_live_functional_demo.ipynb) to deploy with existing
+weights. CPU workflow tests are available; GPU runtime acceptance remains to
+be run on Colab. The experimental results below are unchanged.
+
 The CPU governance foundation, 1,200-image curated WikiArt subset, balanced
 10-artist ORIGINAL LoRA, and three reference LoRAs have been built. Frozen UCE
 v2 failed retained-style and image-sanity checks. A single isolated Van Gogh
 adapter was trained to 2,400 iterations; its paired BASE/700/2,400 pilot had
 mixed, weak style signals at two seeds per mode. No model passed verification
 or human review, and none was promoted. The remaining nine modular adapters
-and LIVE arbitrary-upload inference are outside the frozen scope. No WikiArt
+were outside the frozen experiment scope. LIVE arbitrary-upload inference has
+since been implemented and awaits the T4 acceptance run. No WikiArt
 images or model checkpoints are stored here.
 
 The [final course-project report](docs/REPORT.md) ties claims to small
