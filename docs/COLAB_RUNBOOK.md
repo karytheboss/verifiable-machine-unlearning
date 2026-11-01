@@ -43,6 +43,13 @@ optimizer state into a new Drive directory, and extends the *same* recipe to
 baseline. Resume in another fresh T4 session if the 50-minute cap is reached.
 Send the final step count, VRAM and hash. A subsequent paired quality check is
 still required before training the other artists.
+The user reported 2400/2400 iterations and an extended adapter hash. Run
+[`notebooks/23_extended_modular_style_pilot.ipynb`](../notebooks/23_extended_modular_style_pilot.ipynb)
+in a fresh T4 runtime. It reuses notebook 20's frozen config, content image,
+and seeds, benchmarks first, verifies the extended adapter hash, and saves
+eight images to a separate Drive directory. Send its final grid and status.
+The 700-iteration images and adapter stay unchanged. Do not assign the other
+nine jobs until the extended style quality and paired CPU metrics are reviewed.
 
 ## Planned order
 

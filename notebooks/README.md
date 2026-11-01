@@ -59,6 +59,9 @@
 - `22_extend_modular_van_gogh.ipynb` — controlled T4 continuation from the
   finished 700-iteration checkpoint to 2400 iterations, with a new Drive
   directory and recipe/schedule validation. The original adapter stays intact.
+- `23_extended_modular_style_pilot.ipynb` — repeats notebook 20's exact
+  eight-image prompts, content, and seeds with the 2400-iteration adapter,
+  saving the paired BASE/ADAPTER results in a new Drive directory.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

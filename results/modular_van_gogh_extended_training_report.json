@@ -1,0 +1,11 @@
+{
+  "status": "user_reported_training_complete_quality_pending",
+  "artist_id": "vincent-van-gogh",
+  "source": "User-provided notebook 22 training log and final status",
+  "parent_steps": 700,
+  "steps_completed": 2400,
+  "optimizer_updates_total": 600,
+  "reported_peak_vram_gib": 2.233,
+  "adapter_sha256": "b02f684e82bd679536cb038f1a7ffc85dca233d6b9aba23e61e2f360c554a150",
+  "note": "The continuation began at step 701 and completed at 2400 in the reported log. A paired generation check is pending; no style quality or unlearning outcome is claimed."
+}
