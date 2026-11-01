@@ -40,3 +40,6 @@ any parallel artist training. No modular revocation has been verified.
 The user has now reported that continuation complete at 2400/2400 iterations;
 its style quality remains to be compared on the frozen pilot prompts and seeds
 in [notebook 23](notebooks/23_extended_modular_style_pilot.ipynb).
+Its first-seed grid has been reviewed visually; the next gate is the
+[paired CPU comparison](notebooks/24_compare_modular_style_pilots_cpu.ipynb)
+before training the other artists.

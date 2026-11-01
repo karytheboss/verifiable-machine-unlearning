@@ -62,6 +62,8 @@
 - `23_extended_modular_style_pilot.ipynb` — repeats notebook 20's exact
   eight-image prompts, content, and seeds with the 2400-iteration adapter,
   saving the paired BASE/ADAPTER results in a new Drive directory.
+- `24_compare_modular_style_pilots_cpu.ipynb` — CPU hash validation and paired
+  CLIP/DINO diagnostics for the 700- and 2400-iteration Van Gogh pilot runs.
 
 Do not commit downloaded images, source parquet files, zip archives, or model
 weights to this repository.

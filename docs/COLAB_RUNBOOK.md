@@ -50,6 +50,14 @@ and seeds, benchmarks first, verifies the extended adapter hash, and saves
 eight images to a separate Drive directory. Send its final grid and status.
 The 700-iteration images and adapter stay unchanged. Do not assign the other
 nine jobs until the extended style quality and paired CPU metrics are reviewed.
+The reported extended grid preserves astronaut content and gives a coherent
+village, but one displayed seed does not settle style learning. After notebook
+23 completes, run
+[`notebooks/24_compare_modular_style_pilots_cpu.ipynb`](../notebooks/24_compare_modular_style_pilots_cpu.ipynb)
+in a fresh **CPU runtime**. It rescored both eight-image runs, verifies matched
+prompts/seeds/content and BASE hashes, then reports 700-versus-2400 differences
+with n=2 per variant and mode. Send the final comparison summary. This is
+still a quality gate, not proof of creator unlearning.
 
 ## Planned order
 

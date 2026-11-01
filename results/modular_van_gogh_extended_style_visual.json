@@ -1,0 +1,12 @@
+{
+  "status": "visual_quality_review_pending_paired_metrics",
+  "source": "User-provided first-seed grid from notebooks/23_extended_modular_style_pilot.ipynb",
+  "artist_id": "vincent-van-gogh",
+  "adapter_training_iterations": 2400,
+  "observations": {
+    "txt2img": "The adapter renders a coherent village scene with muted earth tones and more textured foliage than BASE. This single image does not establish artist identity.",
+    "img2img": "The astronaut remains recognizable; the adapter alters helmet and suit details while preserving the broad subject and pose."
+  },
+  "decision": "COMPARE_ALL_PAIRED_IMAGES_AND_CPU_METRICS",
+  "note": "One displayed seed is diagnostic only. No creator-removal or retained-style claim follows from this grid."
+}
