@@ -46,7 +46,7 @@ The current construction parameters match `configs/uce_final_v2.yaml`.
 The same artist prompt is used for ORIGINAL and candidate inference. The
 application never substitutes a refusal or a prompt blocklist for editing.
 
-Build completion does not promote a version. In Review, upload a measured
+Build completion does not activate a version. For **verified promotion**, upload a measured
 evaluation bound to the displayed candidate ID and delta hash. Required fields:
 `candidate_id`, `delta_sha256`, `level` (FULL/PARTIAL), `metrics`, and boolean
 `flags`: target_removal, retention, content, quality, residual_information.
@@ -54,6 +54,14 @@ FULL also requires `reference_sha256`. These are reviewer-supplied evidence,
 not metrics generated automatically by the app. All flags must pass before
 the reviewer can approve. The earlier failed UCE evidence cannot authorize a
 new candidate. Rejection preserves active permissions and the active model.
+
+For a course demonstration with incomplete or failed evaluation, use the
+separate **Activate for demo — unverified** action. Enter the reviewer name and
+notes, then tick the acknowledgement after inspecting the candidate. This
+changes the serving model and simulated permissions, but records the request
+as `demo_activated`, sets verification to `UNVERIFIED`, and explicitly records
+`successful_unlearning: false`. Existing failed evidence remains attached.
+This action is operational approval for the demo, not a verification result.
 
 After an approved promotion, Generate defaults to that active version.
 Re-grant submits another request whose candidate is recomputed from ORIGINAL

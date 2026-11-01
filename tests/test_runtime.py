@@ -74,3 +74,35 @@ def test_database_survives_new_store_instance(tmp_path):
         second.bind_original("c"*64, "b"*64)
     first.engine.dispose()
     second.engine.dispose()
+
+
+def test_demo_activation_requires_acknowledgement_and_never_verifies(store):
+    request, report = candidate(store)
+    report["flags"]["retention"] = False
+    store.attach_evaluation(request, report)
+    for reviewer, notes, ack in [("Karan", "demo", False), ("", "demo", True), ("Karan", "", True)]:
+        with pytest.raises(ValueError):
+            store.activate_demo(request, reviewer, notes, acknowledged=ack)
+    assert store.snapshot()["active"] == "original"
+    store.activate_demo(request, "Karan", "Reviewed for course demonstration", acknowledged=True)
+    state = store.snapshot()
+    assert state["versions"][state["active"]]["revoked"] == ["monet"]
+    assert state["versions"][state["active"]]["verification"] == "UNVERIFIED"
+    assert state["requests"][-1]["status"] == "demo_activated"
+    assert state["requests"][-1]["successful_unlearning"] is False
+    assert state["requests"][-1]["evaluation"] == report
+    assert state["events"][-1]["kind"] == "review.demo_activated"
+    assert store.audit_valid(state)
+    with pytest.raises(ValueError):
+        store.activate_demo(request, "Karan", "repeat", acknowledged=True)
+    regrant, _ = candidate(store, False)
+    store.activate_demo(regrant, "Karan", "Restore for demo", acknowledged=True)
+    state = store.snapshot()
+    assert state["versions"][state["active"]]["revoked"] == []
+
+
+def test_demo_activation_cannot_skip_candidate_build(store):
+    request = store.submit("monet", True, "Karan", "demo")
+    with pytest.raises(ValueError):
+        store.activate_demo(request, "Karan", "demo", acknowledged=True)
+    assert store.snapshot()["active"] == "original"

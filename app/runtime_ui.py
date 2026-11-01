@@ -45,6 +45,8 @@ def generate():
     selected = st.selectbox("Model version", list(s["versions"]), index=list(s["versions"]).index(s["active"]), format_func=lambda k: f"{k[:12]} · {s['versions'][k]['status']}")
     version = s["versions"][selected]
     st.caption(f"Revoked artists: {', '.join(ARTISTS[a] for a in version['revoked']) or 'none'} · Verification: {version['verification']}")
+    if version.get("activation_mode") == "demo_unverified":
+        st.warning("Active for demonstration only — unverified. This model may still retain the target style or damage other styles.")
     if selected != s["active"]:
         st.warning("Candidate preview only. This version is not serving as ACTIVE.")
     artist = st.selectbox("Artist", list(ARTISTS), format_func=ARTISTS.get)
@@ -68,6 +70,7 @@ def generate():
                 image.load()
             with st.spinner("Generating with the selected model weights…"):
                 result, metadata = inference().generate(version, artist, prompt, int(seed), steps, strength, image)
+                metadata.update(verification=version["verification"], activation_mode=version.get("activation_mode", "initial"))
                 store().generation(metadata)
             buffer = io.BytesIO()
             result.save(buffer, format="PNG")
@@ -93,7 +96,7 @@ def permissions():
         reason = st.text_area("Reason")
         if st.form_submit_button("Submit removal / re-grant request"):
             attempt(lambda: store().submit(artist, action == "Revoke", actor, reason))
-    st.caption("Permission changes become effective only after candidate review and promotion. Consent is simulated for this research demo.")
+    st.caption("Permission changes become effective after human-reviewed activation. Demo activation is labelled UNVERIFIED and does not establish successful forgetting. Consent is simulated.")
 
 
 def review():
@@ -113,7 +116,7 @@ def review():
                             store().candidate(r["id"], artifact)
                     attempt(build)
             if r["status"] == "candidate":
-                st.info("Preview this candidate on Generate. Upload its measured evaluation before approval. Earlier failed UCE reports cannot authorize this candidate.")
+                st.info("Preview this candidate on Generate. Verified promotion requires passing evaluation. For a course demonstration, you can explicitly activate it as UNVERIFIED below.")
                 evidence = st.file_uploader("Evaluation JSON", type=["json"], key="eval"+r["id"])
                 if evidence and st.button("Attach evaluation", key="attach"+r["id"]):
                     attempt(lambda: store().attach_evaluation(r["id"], json.loads(evidence.getvalue())))
@@ -122,10 +125,24 @@ def review():
                 reviewer = st.text_input("Reviewer name", key="reviewer"+r["id"])
                 notes = st.text_area("Review notes", key="notes"+r["id"])
                 approved = r.get("evaluation", {}).get("flags", {})
+                if not approved:
+                    st.caption("Verified promotion is disabled: no evaluation is attached. Reviewer name and notes alone do not establish verification.")
+                elif not all(approved.values()):
+                    st.warning("Verified promotion is blocked by failed checks: " + ", ".join(k for k, v in approved.items() if not v))
                 if st.button("Approve and promote", disabled=not approved or not all(approved.values()), key="approve"+r["id"]):
                     attempt(lambda: store().review(r["id"], True, reviewer, notes))
+                if r["status"] == "candidate":
+                    st.write("**Course demo activation**")
+                    acknowledged = st.checkbox(
+                        "I reviewed the candidate and accept using it for demonstration with missing or failed evaluation. This does not verify forgetting.",
+                        key="demo_ack"+r["id"],
+                    )
+                    if st.button("Activate for demo — unverified", disabled=not acknowledged or not reviewer.strip() or not notes.strip(), key="demo"+r["id"]):
+                        attempt(lambda: store().activate_demo(r["id"], reviewer, notes, acknowledged=acknowledged))
                 if st.button("Reject request", key="reject"+r["id"]):
                     attempt(lambda: store().review(r["id"], False, reviewer, notes))
+            elif r["status"] == "demo_activated":
+                st.success("Request accepted for demonstration. Its model version was activated; forgetting remains UNVERIFIED.")
 
 
 def results():
@@ -158,7 +175,8 @@ def audit():
     st.metric("Audit chain", "VALID" if store().audit_valid(s) else "INVALID")
     st.dataframe(s["events"], use_container_width=True)
     st.download_button("Export complete evidence JSON", json.dumps(s, indent=2), "deployment-evidence.json", "application/json")
-    report = "# Deployment evidence\n\nActive version: " + s["active"] + "\n\nSimulated creator consent.\n\n" + "\n".join(f"- {r['id']}: {r['action']} {r['artist']}, {r['status']}" for r in s["requests"])
+    active = s["versions"][s["active"]]
+    report = "# Deployment evidence\n\nActive version: " + s["active"] + "\n\nVerification: " + active["verification"] + "\n\nActivation: " + active.get("activation_mode", "initial") + "\n\nSimulated creator consent. Demo activation does not establish successful unlearning.\n\n" + "\n".join(f"- {r['id']}: {r['action']} {r['artist']}, {r['status']}" for r in s["requests"])
     st.download_button("Export readable report", report, "deployment-report.md", "text/markdown")
 
 
@@ -176,4 +194,8 @@ def main():
     st.sidebar.title("Verifiable Unlearning")
     st.sidebar.caption("LIVE T4" if os.environ.get("UNLEARNING_ORIGINAL_DIR") else "LOCAL · persistent governance")
     st.sidebar.caption("Simulated consent · research prototype")
+    current = store().snapshot()
+    active = current["versions"][current["active"]]
+    if active.get("activation_mode") == "demo_unverified":
+        st.sidebar.warning("Active demo model · UNVERIFIED")
     st.navigation([st.Page(generate, title="Generate", default=True), st.Page(permissions, title="Creator Permissions"), st.Page(review, title="Processing and Review"), st.Page(results, title="Verification Results"), st.Page(lineage, title="Lineage"), st.Page(audit, title="Audit Report")]).run()

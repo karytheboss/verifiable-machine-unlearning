@@ -124,9 +124,30 @@ class RuntimeStore:
                 old = s["versions"][s["active"]]
                 old["status"] = "superseded"
                 s["active"] = r["candidate"]
-                s["versions"][s["active"]].update(status="active", verification=evidence["level"])
+                s["versions"][s["active"]].update(status="active", verification=evidence["level"], activation_mode="verified")
             r.update(status="promoted" if approve else "rejected", reviewer=reviewer, review_notes=notes)
             self.event(s, "review."+r["status"], {"request": request_id, "candidate": r.get("candidate"), "notes": notes}, reviewer)
+        self._change(change)
+
+    def activate_demo(self, request_id: str, reviewer: str, notes: str, *, acknowledged: bool):
+        """Human-authorized serving only; never creates passing verification evidence."""
+        if acknowledged is not True or not reviewer.strip() or not notes.strip():
+            raise ValueError("Demo activation requires reviewer name, notes and explicit acknowledgement")
+        def change(s):
+            r = next(r for r in s["requests"] if r["id"] == request_id)
+            if r["status"] != "candidate" or r["before"] != s["active"]:
+                raise ValueError("Build a current candidate before activating it for the demo")
+            version = s["versions"][r["candidate"]]
+            s["versions"][s["active"]]["status"] = "superseded"
+            s["active"] = r["candidate"]
+            version.update(status="active", verification="UNVERIFIED", activation_mode="demo_unverified")
+            r.update(status="demo_activated", reviewer=reviewer, review_notes=notes,
+                     verification="UNVERIFIED", successful_unlearning=False)
+            self.event(s, "review.demo_activated", {
+                "request": request_id, "candidate": r["candidate"], "notes": notes,
+                "acknowledged_unverified": True, "successful_unlearning": False,
+                "evaluation": copy.deepcopy(r.get("evaluation")),
+            }, reviewer)
         self._change(change)
 
     def generation(self, metadata: dict):
