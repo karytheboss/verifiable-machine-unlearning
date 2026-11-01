@@ -28,8 +28,8 @@ st.write("Serving model: **ORIGINAL (mock registry)**")
 
 if st.button("Generate", type="primary"):
     st.warning(
-        "No image was generated. Arbitrary uploads require LIVE Colab mode; replay assets "
-        "will appear here only after measured outputs exist."
+        "No image was generated. This frozen REPLAY prototype cannot process arbitrary uploads. "
+        "See Verification Results for measured pilot outputs and scores."
     )
     st.caption(f"Selected prompt: {prompt or '[artist style only]'}; strength: {strength}")
 

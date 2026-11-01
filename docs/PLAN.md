@@ -1,5 +1,11 @@
 # Modular unlearning continuation plan
 
+> **Scope freeze, 1 November 2026:** The user stopped additional training and
+> tuning. This document records the earlier research plan; its remaining GPU
+> jobs are deferred and are not completion claims. The final scoped result is
+> summarized in [REPORT.md](REPORT.md). Only the Van Gogh modular adapter was
+> trained, and no model passed verification or human promotion.
+
 ## Research question
 
 Can a creator's revoked style be removed from this text-to-image system with

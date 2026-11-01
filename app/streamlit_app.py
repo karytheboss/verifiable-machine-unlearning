@@ -14,9 +14,9 @@ render_replay_disclosure()
 
 st.subheader("Purpose")
 st.write(
-    "Trace a simulated creator request to affected data and model versions, apply "
-    "model-level concept editing, evaluate forgetting and collateral damage, and require "
-    "human review before promotion."
+    "Explore a simulated creator removal workflow and the recorded model-editing "
+    "experiments. The measured UCE candidate failed retention checks; no candidate "
+    "passed human review or became active."
 )
 
 st.subheader("Important limits")

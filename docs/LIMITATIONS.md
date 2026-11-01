@@ -1,5 +1,12 @@
 # Limitations
 
+The experimental scope was frozen on 1 November 2026. Only Van Gogh has an
+isolated modular adapter, and only its paired style pilot was measured. Its
+two-seed scores are mixed and do not validate a modular removal. The other
+nine modular adapters, base-prior test, loss-based membership inference,
+KID/FID, and LIVE arbitrary-upload inference were not completed. No candidate
+was promoted. See [REPORT.md](REPORT.md).
+
 - This is a small university research prototype, not a production compliance system.
 - Creator consent and revocation are simulated for demonstrating the mechanism.
 - The project makes no legal determination about copyright, ownership, or valid claims.
@@ -10,10 +17,12 @@
   to purge it and cached derivatives, then retrain after renewed permission.
 - UCE and the selected metrics cannot prove complete elimination of a concept.
 - ORIGINAL is Stable Diffusion 1.5 plus a small LoRA, not a foundation model trained here.
-- Only three artists receive FULL verification with independently trained references.
-- The other seven artists receive PARTIAL verification without a reference model.
-- Small-sample FID is noisy. Reports emphasize KID, uncertainty, and sample counts.
-- Loss-based membership inference is an approximate proxy, not definitive evidence.
+- Only three artists have reference adapters that could support FULL verification;
+  no completed scenario received a FULL verified outcome.
+- The other seven artists could receive PARTIAL verification, but no completed
+  scenario received a PARTIAL verified outcome.
+- KID/FID and loss-based membership inference were planned but not completed;
+  the report makes no claim from them.
 - Closely related styles may cause collateral damage or classifier confusion.
 - The frozen weak UCE v2 candidate also showed severe collateral damage on
   retained Monet, Rembrandt, and Dali previews in the Van Gogh formal scenario.

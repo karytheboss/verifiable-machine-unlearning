@@ -39,4 +39,6 @@ results/*
 !results/**/*.md
 !results/**/*.webp
 !results/**/*.png
+!results/figures/
+!results/figures/*.png
 

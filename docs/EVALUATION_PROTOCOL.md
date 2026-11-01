@@ -1,5 +1,10 @@
 # Evaluation protocol
 
+> **Historical protocol:** The experiment was frozen before the full corpus,
+> membership inference, and KID/FID were completed. The verified scope and
+> final outcome are in [REPORT.md](REPORT.md). The counts and gates below
+> describe the plan, not completed evidence.
+
 This protocol is fixed before formal generation. It does not define a claim of
 complete concept elimination. Consent/revocation is simulated, and the project
 makes no copyright determination.

@@ -1,5 +1,9 @@
 # Colab Runbook
 
+> **Frozen project:** Additional Colab jobs are deferred at the user's request.
+> This runbook records the experiment setup; see [REPORT.md](REPORT.md) for
+> actual results and limitations.
+
 This runbook tracks the runnable Colab stages. GPU outcomes remain unverified
 until a teammate executes the corresponding notebook and returns its outputs.
 

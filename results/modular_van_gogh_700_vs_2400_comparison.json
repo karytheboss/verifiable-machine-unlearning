@@ -1,0 +1,32 @@
+{
+  "source": "User-provided final output of notebooks/24_compare_modular_style_pilots_cpu.ipynb",
+  "status": "paired_style_pilot_comparison",
+  "artist": "vincent-van-gogh",
+  "adapter_700_sha256": "ca0c7bcf87d65d0662f0e2c35c5509ae51259fa00edca5751ba9138282ae9786",
+  "adapter_2400_sha256": "b02f684e82bd679536cb038f1a7ffc85dca233d6b9aba23e61e2f360c554a150",
+  "base_images_byte_identical": true,
+  "n_per_variant_mode": 2,
+  "base": {
+    "txt2img_artist_probe_probability": 0.019662721062332352,
+    "txt2img_clip_artist_margin": -0.05488727671400326,
+    "img2img_artist_probe_probability": 0.2528940145886154,
+    "img2img_clip_artist_margin": -0.03258051259457227,
+    "img2img_dino_input_cosine": 0.5835339099924541
+  },
+  "adapter_700": {
+    "txt2img_artist_probe_probability": 0.03460609351020902,
+    "txt2img_clip_artist_margin": -0.050495718467316444,
+    "img2img_artist_probe_probability": 0.3699769454092111,
+    "img2img_clip_artist_margin": -0.023767238436921162,
+    "img2img_dino_input_cosine": 0.6116574957838713
+  },
+  "adapter_2400": {
+    "txt2img_artist_probe_probability": 0.02374107287441937,
+    "txt2img_clip_artist_margin": -0.03495244915613241,
+    "img2img_artist_probe_probability": 0.31301792258884614,
+    "img2img_clip_artist_margin": -0.025065786809090787,
+    "img2img_dino_input_cosine": 0.5801438693869413
+  },
+  "decision": "NO_CONSISTENT_STYLE_IMPROVEMENT_DO_NOT_PARALLELIZE",
+  "note": "Txt2img CLIP artist margin improved but remained negative. Both artist-probe probabilities and img2img content similarity declined. Two seeds per mode and a real-WikiArt classifier on generated outputs are exploratory; no statistical or unlearning claim is made."
+}

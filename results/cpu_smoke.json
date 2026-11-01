@@ -1,0 +1,43 @@
+{
+  "revoke": {
+    "status": "promoted",
+    "desired_revoked": [
+      "claude-monet"
+    ],
+    "delta": {
+      "version_key": {
+        "original_model_id": "model-original",
+        "revoked_artists": [
+          "claude-monet"
+        ],
+        "method": "uce-stub",
+        "method_config_hash": "config-v1"
+      },
+      "delta_sha256": "f5c2ac2bc1167618262c3f62bb5a338f3034d4bf890e1016e38a17b525a6194a",
+      "artifact_uri": "stub://deltas/f5c2ac2bc1167618262c3f62bb5a338f3034d4bf890e1016e38a17b525a6194a.json",
+      "cache_hit": false
+    }
+  },
+  "regrant": {
+    "status": "promoted",
+    "desired_revoked": []
+  },
+  "audit_events": 3,
+  "audit_valid": true,
+  "stub_evidence": true,
+  "modular": {
+    "structural_checks": {
+      "revoked_was_active": true,
+      "revoked_absent_from_active_store": true,
+      "retained_adapter_hashes_unchanged": true,
+      "base_unchanged": true,
+      "dataset_version_changed": true
+    },
+    "reviewed_status": "promoted",
+    "revoked_adapter_tombstoned": true,
+    "regrant_restored_original_identity": true,
+    "dataset_revision_number": 2,
+    "audit_valid": true,
+    "simulated": true
+  }
+}
