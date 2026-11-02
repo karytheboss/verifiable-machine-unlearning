@@ -101,12 +101,13 @@ def permissions():
 
 def review():
     st.title("Processing and Review")
+    st.caption("Review screen v2 · Demo activation does not require a JSON upload.")
     requests = list(reversed(store().snapshot()["requests"]))
     if not requests:
         st.info("Submit a creator permission request to begin.")
     for r in requests:
         with st.expander(f"{ARTISTS[r['artist']]} · {r['action']} · {r['status']}", expanded=r["status"] in ("submitted", "candidate")):
-            st.json(r)
+            st.json(r, expanded=False)
             if r["status"] == "submitted":
                 st.write("Impact: the serving model changes; ORIGINAL remains the immutable parent. The candidate covers the entire requested revoked set.")
                 if st.button("Build UCE candidate", key="build"+r["id"]):
@@ -115,30 +116,34 @@ def review():
                             artifact = inference().build(r["revoked"])
                             store().candidate(r["id"], artifact)
                     attempt(build)
-            if r["status"] == "candidate":
-                st.info("Preview this candidate on Generate. Verified promotion requires passing evaluation. For a course demonstration, you can explicitly activate it as UNVERIFIED below.")
-                evidence = st.file_uploader("Evaluation JSON", type=["json"], key="eval"+r["id"])
-                if evidence and st.button("Attach evaluation", key="attach"+r["id"]):
-                    attempt(lambda: store().attach_evaluation(r["id"], json.loads(evidence.getvalue())))
-                st.caption("Required: candidate_id, delta_sha256, level, metrics, flags (target_removal, retention, content, quality, residual_information). FULL also requires reference_sha256.")
             if r["status"] in ("submitted", "candidate"):
                 reviewer = st.text_input("Reviewer name", key="reviewer"+r["id"])
                 notes = st.text_area("Review notes", key="notes"+r["id"])
-                approved = r.get("evaluation", {}).get("flags", {})
-                if not approved:
-                    st.caption("Verified promotion is disabled: no evaluation is attached. Reviewer name and notes alone do not establish verification.")
-                elif not all(approved.values()):
-                    st.warning("Verified promotion is blocked by failed checks: " + ", ".join(k for k, v in approved.items() if not v))
-                if st.button("Approve and promote", disabled=not approved or not all(approved.values()), key="approve"+r["id"]):
-                    attempt(lambda: store().review(r["id"], True, reviewer, notes))
                 if r["status"] == "candidate":
-                    st.write("**Course demo activation**")
-                    acknowledged = st.checkbox(
-                        "I reviewed the candidate and accept using it for demonstration with missing or failed evaluation. This does not verify forgetting.",
-                        key="demo_ack"+r["id"],
-                    )
-                    if st.button("Activate for demo — unverified", disabled=not acknowledged or not reviewer.strip() or not notes.strip(), key="demo"+r["id"]):
-                        attempt(lambda: store().activate_demo(r["id"], reviewer, notes, acknowledged=acknowledged))
+                    demo, verified = st.tabs(["Activate for course demo", "Verified promotion"])
+                    with demo:
+                        st.info("No JSON needed here. Preview the candidate on Generate, then acknowledge demo use below.")
+                        acknowledged = st.checkbox(
+                            "I reviewed the candidate and accept using it for demonstration with missing or failed evaluation. This does not verify forgetting.",
+                            key="demo_ack"+r["id"],
+                        )
+                        if st.button("Activate for demo — unverified", type="primary", disabled=not acknowledged or not reviewer.strip() or not notes.strip(), key="demo"+r["id"]):
+                            attempt(lambda: store().activate_demo(r["id"], reviewer, notes, acknowledged=acknowledged))
+                        if not reviewer.strip() or not notes.strip():
+                            st.caption("Enter reviewer name and notes above, then tick the acknowledgement.")
+                    with verified:
+                        st.caption("This separate route requires a passing, measured evaluation tied to this candidate. Existing failed reports cannot enable verified promotion.")
+                        evidence = st.file_uploader("Evaluation JSON", type=["json"], key="eval"+r["id"])
+                        if evidence and st.button("Attach evaluation", key="attach"+r["id"]):
+                            attempt(lambda: store().attach_evaluation(r["id"], json.loads(evidence.getvalue())))
+                        st.caption("Required: candidate_id, delta_sha256, level, metrics, flags (target_removal, retention, content, quality, residual_information). FULL also requires reference_sha256.")
+                        approved = r.get("evaluation", {}).get("flags", {})
+                        if not approved:
+                            st.caption("Verified promotion is disabled: no evaluation is attached.")
+                        elif not all(approved.values()):
+                            st.warning("Failed checks: " + ", ".join(k for k, v in approved.items() if not v))
+                        if st.button("Approve and promote", disabled=not approved or not all(approved.values()), key="approve"+r["id"]):
+                            attempt(lambda: store().review(r["id"], True, reviewer, notes))
                 if st.button("Reject request", key="reject"+r["id"]):
                     attempt(lambda: store().review(r["id"], False, reviewer, notes))
             elif r["status"] == "demo_activated":
