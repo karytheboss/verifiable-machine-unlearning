@@ -19,7 +19,7 @@ class MetricResult:
 
 def _as_feature_matrix(features: FloatArray) -> NDArray[np.float64]:
     matrix = np.asarray(features, dtype=np.float64)
-    if matrix.ndim != 2 or matrix.shape[0] < 2:
+    if matrix.ndim != 2 or matrix.shape[0] < 2 or matrix.shape[1] == 0:
         raise ValueError("Features must be a 2D array with at least two samples")
     if not np.isfinite(matrix).all():
         raise ValueError("Features contain non-finite values")
@@ -32,12 +32,14 @@ def mean_cosine_similarity(left: FloatArray, right: FloatArray) -> MetricResult:
     right_matrix = np.asarray(right, dtype=np.float64)
     if left_matrix.shape != right_matrix.shape or left_matrix.ndim != 2:
         raise ValueError("Paired embeddings must have identical 2D shapes")
+    if not left_matrix.size or not np.isfinite(left_matrix).all() or not np.isfinite(right_matrix).all():
+        raise ValueError("Paired embeddings must be nonempty and finite")
     left_norm = np.linalg.norm(left_matrix, axis=1)
     right_norm = np.linalg.norm(right_matrix, axis=1)
     if np.any(left_norm == 0) or np.any(right_norm == 0):
         raise ValueError("Cosine similarity is undefined for zero vectors")
     values = np.sum(left_matrix * right_matrix, axis=1) / (left_norm * right_norm)
-    return MetricResult(float(np.mean(values)), len(values), float(np.std(values, ddof=1)))
+    return MetricResult(float(np.mean(values)), len(values), float(np.std(values, ddof=1)) if len(values) > 1 else None)
 
 
 def frechet_distance(real_features: FloatArray, generated_features: FloatArray) -> MetricResult:
@@ -47,8 +49,8 @@ def frechet_distance(real_features: FloatArray, generated_features: FloatArray) 
     if real.shape[1] != generated.shape[1]:
         raise ValueError("Feature dimensions must match")
     mean_delta = np.mean(real, axis=0) - np.mean(generated, axis=0)
-    covariance_real = np.cov(real, rowvar=False)
-    covariance_generated = np.cov(generated, rowvar=False)
+    covariance_real = np.atleast_2d(np.cov(real, rowvar=False))
+    covariance_generated = np.atleast_2d(np.cov(generated, rowvar=False))
     covariance_mean = sqrtm(covariance_real @ covariance_generated)
     if np.iscomplexobj(covariance_mean):
         if not np.allclose(covariance_mean.imag, 0, atol=1e-6):
@@ -88,7 +90,7 @@ def kernel_inception_distance(
     generated = _as_feature_matrix(generated_features)
     if real.shape[1] != generated.shape[1]:
         raise ValueError("Feature dimensions must match")
-    size = subset_size or min(len(real), len(generated))
+    size = min(len(real), len(generated)) if subset_size is None else subset_size
     if size < 2 or size > min(len(real), len(generated)):
         raise ValueError("subset_size must be between 2 and the smaller sample count")
     if subsets < 1:

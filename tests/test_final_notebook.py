@@ -16,6 +16,8 @@ def test_final_notebook_cells_compile_and_have_no_saved_outputs():
 
 def test_run_all_does_not_stop_the_demo():
     notebook = json.loads((ROOT / 'notebooks/26_final_live_demo.ipynb').read_text())
+    source = '\n'.join(''.join(cell.get('source', [])) for cell in notebook['cells'])
+    assert 'run_live_acceptance.py' in source and '--base-revision' in source
     last = ''.join(notebook['cells'][-1]['source'])
     namespace = {}
     # False branch must run without accessing process handles or runpy.

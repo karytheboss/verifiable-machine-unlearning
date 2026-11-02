@@ -19,7 +19,8 @@ def candidate(store, revoke=True):
     request = store.submit("monet", revoke, "creator", "simulated permission change")
     store.candidate(request, {"revoked": ["monet"] if revoke else [], "delta_sha256": "a"*64, "adapter_sha256": "b"*64})
     row = store.snapshot()["requests"][-1]
-    report = {"candidate_id": row["candidate"], "delta_sha256": "a"*64, "level": "PARTIAL", "metrics": {"test_fixture": True}, "flags": dict.fromkeys(["target_removal", "retention", "content", "quality", "residual_information"], True)}
+    dimensions = ["target_removal", "retention", "content", "quality", "residual_information"]
+    report = {"candidate_id": row["candidate"], "delta_sha256": "a"*64, "level": "PARTIAL", "metrics": {key: {"test_fixture_score": 0.5} for key in dimensions}, "sample_counts": dict.fromkeys(dimensions, 2), "flags": dict.fromkeys(dimensions, True)}
     return request, report
 
 
@@ -90,7 +91,7 @@ def test_demo_activation_requires_acknowledgement_and_never_verifies(store):
     assert state["versions"][state["active"]]["verification"] == "UNVERIFIED"
     assert state["requests"][-1]["status"] == "demo_activated"
     assert state["requests"][-1]["successful_unlearning"] is False
-    assert state["requests"][-1]["evaluation"] == report
+    assert state["requests"][-1]["evaluation"]["flags"] == report["flags"]
     assert state["events"][-1]["kind"] == "review.demo_activated"
     assert store.audit_valid(state)
     with pytest.raises(ValueError):

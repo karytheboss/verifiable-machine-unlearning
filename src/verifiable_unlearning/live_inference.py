@@ -18,12 +18,13 @@ def file_hash(path: Path) -> str:
 
 
 class LiveInference:
-    def __init__(self, original_dir: Path, output_dir: Path, artists: dict[str, str]):
+    def __init__(self, original_dir: Path, output_dir: Path, artists: dict[str, str], base_revision: str | None = None):
         import torch
         from diffusers import StableDiffusionPipeline, AutoPipelineForImage2Image, UNet2DConditionModel
         from peft import LoraConfig, set_peft_model_state_dict
         from peft.tuners.lora import LoraLayer
         from safetensors.torch import load_file
+        from huggingface_hub import hf_hub_download
 
         if not torch.cuda.is_available():
             raise RuntimeError("LIVE generation needs a Colab T4. The local app supports persistent governance and evidence browsing.")
@@ -35,9 +36,19 @@ class LiveInference:
         self.adapter_hash = file_hash(adapter)
         config = yaml.safe_load((original_dir / "effective_config.yaml").read_text())
         self.model_id = config["model"]["base_model"]
+        if base_revision is not None and (len(base_revision) != 40 or any(x not in '0123456789abcdef' for x in base_revision)):
+            raise ValueError('Invalid pinned base-model revision')
+        # Resolve once: all components must come from the same immutable snapshot.
+        requested_revision = base_revision or config['model'].get('revision', 'main')
+        index = Path(hf_hub_download(self.model_id, 'model_index.json', revision=requested_revision))
+        self.base_revision = index.parent.name
+        if len(self.base_revision) != 40 or any(x not in '0123456789abcdef' for x in self.base_revision):
+            raise ValueError('Could not identify the immutable base-model revision')
+        if base_revision is not None and self.base_revision != base_revision:
+            raise ValueError('Downloaded base snapshot does not match the benchmark revision')
         self.recipe_hash = digest(config)
         self.config = config
-        unet = UNet2DConditionModel.from_pretrained(self.model_id, subfolder="unet", torch_dtype=torch.float16).to("cuda").eval()
+        unet = UNet2DConditionModel.from_pretrained(self.model_id, revision=self.base_revision, subfolder="unet", torch_dtype=torch.float16).to("cuda").eval()
         lora = config["lora"]
         unet.add_adapter(LoraConfig(r=lora["rank"], lora_alpha=lora["alpha"], target_modules=lora["target_modules"]))
         weights = load_file(adapter)
@@ -52,7 +63,7 @@ class LiveInference:
                 if name.endswith(("attn2.to_k", "attn2.to_v")):
                     self.projections[name+".weight"] = module.base_layer.weight
         self.originals = {k: w.detach().float().cpu().clone() for k, w in self.projections.items()}
-        self.pipe = StableDiffusionPipeline.from_pretrained(self.model_id, unet=unet, torch_dtype=torch.float16, safety_checker=None, requires_safety_checker=False).to("cuda")
+        self.pipe = StableDiffusionPipeline.from_pretrained(self.model_id, revision=self.base_revision, unet=unet, torch_dtype=torch.float16, safety_checker=None, requires_safety_checker=False).to("cuda")
         self.pipe.set_progress_bar_config(disable=True)
         self.img_pipe = AutoPipelineForImage2Image.from_pipe(self.pipe)
         self.img_pipe.set_progress_bar_config(disable=True)
@@ -67,14 +78,16 @@ class LiveInference:
             raise ValueError("Unknown revoked artist")
         revoked = sorted(set(revoked))
         parameters = {"erase_scale": 0.25, "preserve_scale": 1.0, "regularization": 1.0}
-        identity = {"revoked": revoked, "adapter_sha256": self.adapter_hash, "recipe_sha256": self.recipe_hash, "dataset_manifest_sha256": self.config.get("data", {}).get("expected_manifest_sha256"), "method": "uce", "parameters": parameters}
+        identity = {"revoked": revoked, "adapter_sha256": self.adapter_hash, "recipe_sha256": self.recipe_hash, "base_revision": self.base_revision, "algorithm_sha256": file_hash(Path(__file__).parent / 'unlearning/uce.py'), "dataset_manifest_sha256": self.config.get("data", {}).get("expected_manifest_sha256"), "method": "uce", "parameters": parameters}
         path = self.output_dir / (digest(identity)+".safetensors")
         report_path = path.with_suffix(".json")
         with self.lock:
             if path.exists() and report_path.exists():
                 report = json.loads(report_path.read_text())
-                if report["delta_sha256"] != file_hash(path):
-                    raise ValueError("Cached delta hash mismatch")
+                if (any(report.get(key) != value for key, value in identity.items())
+                    or report.get("delta_path") != str(path)
+                    or report.get("delta_sha256") != file_hash(path)):
+                    raise ValueError("Cached delta identity or hash mismatch")
                 return report
             started = time.monotonic()
             pairs = edit_prompt_pairs(self.artists[a] for a in revoked) if revoked else []
@@ -106,11 +119,17 @@ class LiveInference:
         from PIL import ImageOps
         from safetensors.torch import load_file
 
-        if artist not in self.artists or not 4 <= steps <= 30 or not 0.1 <= strength <= 0.85:
+        if (artist not in self.artists or type(steps) is not int or not 4 <= steps <= 30
+            or type(seed) is not int or not 0 <= seed <= 2147483647
+            or type(strength) not in (int, float) or not 0.1 <= strength <= 0.85):
             raise ValueError("Invalid generation settings")
-        if len(prompt) > 1500:
+        if not isinstance(prompt, str) or len(prompt) > 1500:
             raise ValueError("Prompt too long")
         with self.lock, torch.inference_mode():
+            if version.get("adapter_sha256", self.adapter_hash) != self.adapter_hash:
+                raise ValueError("Selected version belongs to a different ORIGINAL")
+            if version.get('base_revision') and version['base_revision'] != getattr(self, 'base_revision', None):
+                raise ValueError('Selected version belongs to a different base-model revision')
             delta = None
             if version["id"] != "original":
                 path = Path(version["delta_path"])
@@ -119,11 +138,13 @@ class LiveInference:
                 delta = load_file(path)
                 if set(delta) != set(self.projections):
                     raise ValueError("Delta projection mismatch")
+                # Validate the complete edit before changing even one parameter.
+                for key, value in self.originals.items():
+                    if delta[key].shape != value.shape or not torch.isfinite(delta[key]).all():
+                        raise ValueError("Invalid delta tensor")
             for key, weight in self.projections.items():
                 value = self.originals[key]
                 if delta is not None:
-                    if delta[key].shape != value.shape or not torch.isfinite(delta[key]).all():
-                        raise ValueError("Invalid delta tensor")
                     value = value + delta[key].float()
                 weight.copy_(value.to(weight.device, weight.dtype))
             # Every version receives the same artist prompt, including revoked styles.

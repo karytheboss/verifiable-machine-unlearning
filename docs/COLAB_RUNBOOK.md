@@ -1,7 +1,8 @@
 # Colab Runbook
 
 **Functional app deployment:** run `26_final_live_demo.ipynb` on a T4.
-It reuses existing ORIGINAL weights, benchmarks inference, starts the protected
+It reuses existing ORIGINAL weights, benchmarks inference, runs six short
+runtime acceptance generations in Step 2, starts the protected
 app, and opens a tunnel. No retraining. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 > **Frozen project:** Additional Colab jobs are deferred at the user's request.

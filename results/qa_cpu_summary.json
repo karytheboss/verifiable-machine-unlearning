@@ -1,0 +1,37 @@
+{
+  "checked_on": "2026-11-02",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.7",
+    "torch": "2.11.0+cpu",
+    "streamlit": "1.41.1",
+    "gpu_available": false
+  },
+  "automated_tests": {
+    "passed": 98,
+    "failed": 0,
+    "command": ".\\.audit-venv\\Scripts\\python.exe -m pytest -q",
+    "real_diffusion_inference": false
+  },
+  "dependency_check": {
+    "status": "passed",
+    "message": "No broken requirements found."
+  },
+  "cpu_smoke_workflow": {
+    "status": "passed",
+    "scope": "revoke, candidate stub, verification stub, review, promotion, audit, re-grant",
+    "scientific_evidence": false
+  },
+  "http_acceptance": {
+    "startup": "passed",
+    "health_endpoint_status": 200,
+    "root_status": 200,
+    "shutdown_port_release": "passed"
+  },
+  "t4_acceptance": {
+    "status": "pending_user_colab_run",
+    "notebook": "notebooks/26_final_live_demo.ipynb",
+    "cell": "Step 2 — BENCHMARK and six-generation runtime acceptance",
+    "forgetting_verified_by_runtime_acceptance": false
+  }
+}

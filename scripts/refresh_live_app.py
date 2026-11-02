@@ -47,6 +47,11 @@ def restart(password: str):
         raise ValueError('Choose a password of at least 12 characters')
     if not (original / 'original_lora.safetensors').is_file() or not (state / 'benchmark.json').is_file():
         raise ValueError('Run final notebook setup and benchmark first')
+    preflight = subprocess.run([sys.executable, str(ROOT / 'scripts/serve_live.py'),
+        '--original-dir', str(original), '--state-dir', str(state), '--check-only'],
+        cwd=ROOT, capture_output=True, text=True)
+    if preflight.returncode:
+        raise RuntimeError('Deployment preflight failed: ' + (preflight.stderr or preflight.stdout)[-1800:])
     stop_app()
     with open('/content/live-app.log', 'w') as log:
         process = subprocess.Popen([

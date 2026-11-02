@@ -8,6 +8,7 @@ from pathlib import Path
 import streamlit as st
 import yaml
 from PIL import Image
+from sqlalchemy.exc import SQLAlchemyError
 
 from verifiable_unlearning.runtime import RuntimeStore
 
@@ -26,8 +27,9 @@ def inference():
     original = os.environ.get("UNLEARNING_ORIGINAL_DIR")
     if not original:
         raise RuntimeError("Start the live Colab notebook to connect your ORIGINAL adapter and T4.")
-    engine = LiveInference(Path(original), Path(os.environ.get("UNLEARNING_DELTAS", str(ROOT / "data/runtime_deltas"))), ARTISTS)
-    store().bind_original(engine.adapter_hash, engine.recipe_hash)
+    engine = LiveInference(Path(original), Path(os.environ.get("UNLEARNING_DELTAS", str(ROOT / "data/runtime_deltas"))), ARTISTS,
+                           base_revision=os.environ.get("UNLEARNING_BASE_REVISION"))
+    store().bind_original(engine.adapter_hash, engine.recipe_hash, engine.base_revision)
     return engine
 
 
@@ -35,14 +37,17 @@ def attempt(fn):
     try:
         fn()
         st.rerun()
-    except (ValueError, RuntimeError, OSError, KeyError) as exc:
+    except (ValueError, RuntimeError, OSError, KeyError, TypeError, StopIteration, SQLAlchemyError) as exc:
         st.error(str(exc))
 
 
 def generate():
     st.title("Generate")
     s = store().snapshot()
-    selected = st.selectbox("Model version", list(s["versions"]), index=list(s["versions"]).index(s["active"]), format_func=lambda k: f"{k[:12]} · {s['versions'][k]['status']}")
+    if st.session_state.get("last_active_version") != s["active"]:
+        st.session_state.selected_model = s["active"]
+        st.session_state.last_active_version = s["active"]
+    selected = st.selectbox("Model version", list(s["versions"]), key="selected_model", format_func=lambda k: f"{k[:12]} · {s['versions'][k]['status']}")
     version = s["versions"][selected]
     st.caption(f"Revoked artists: {', '.join(ARTISTS[a] for a in version['revoked']) or 'none'} · Verification: {version['verification']}")
     if version.get("activation_mode") == "demo_unverified":
@@ -55,7 +60,9 @@ def generate():
     strength = st.slider("Image transformation strength", .1, .85, .55, .05)
     seed = st.number_input("Seed", 0, 2147483647, 42)
     maximum = max(4, min(30, int(os.environ.get("UNLEARNING_MAX_STEPS", "22"))))
-    steps = st.slider("Diffusion steps", 4, max(5, maximum), min(22, maximum))
+    steps = st.slider("Diffusion steps", 4, maximum, min(22, maximum)) if maximum > 4 else 4
+    if maximum == 4:
+        st.caption("Benchmark limited this runtime to 4 diffusion steps.")
     if not os.environ.get("UNLEARNING_ORIGINAL_DIR"):
         st.info("The persistent request and evidence tools work locally. Image generation connects when this app runs on your Colab T4 using notebook 26.")
     if st.button("Generate image", type="primary"):
@@ -79,6 +86,8 @@ def generate():
             st.error(f"Generation did not complete: {exc}")
     if "generated" in st.session_state:
         data, metadata = st.session_state.generated
+        if metadata["version"] != selected:
+            st.info("This is your previous result, served by a different version. Generate again to use the selected model.")
         st.image(data, caption=f"Served by {metadata['version'][:12]} · {metadata['seconds']:.1f}s")
         st.download_button("Download image", data, "generated.png", "image/png")
         st.json(metadata, expanded=False)
@@ -136,7 +145,11 @@ def review():
                         evidence = st.file_uploader("Evaluation JSON", type=["json"], key="eval"+r["id"])
                         if evidence and st.button("Attach evaluation", key="attach"+r["id"]):
                             attempt(lambda: store().attach_evaluation(r["id"], json.loads(evidence.getvalue())))
-                        st.caption("Required: candidate_id, delta_sha256, level, metrics, flags (target_removal, retention, content, quality, residual_information). FULL also requires reference_sha256.")
+                        st.caption("Required: candidate_id, delta_sha256, level, metrics, sample_counts and flags for target_removal, retention, content, quality, residual_information. Each dimension needs named finite numeric measurements and at least two samples. FULL also requires reference_sha256. Reports are reviewer-supplied; the app does not independently recompute them.")
+                        candidate = store().snapshot()["versions"][r["candidate"]]
+                        dimensions = ["target_removal", "retention", "content", "quality", "residual_information"]
+                        template = {"candidate_id": candidate["id"], "delta_sha256": candidate["delta_sha256"], "level": "PARTIAL", "metrics": {key: {} for key in dimensions}, "sample_counts": dict.fromkeys(dimensions, 0), "flags": dict.fromkeys(dimensions, False), "note": "INCOMPLETE TEMPLATE: populate only from measured evaluation; not eligible for promotion."}
+                        st.download_button("Download this candidate's blank evidence template", json.dumps(template, indent=2), "evaluation-template.json", "application/json", key="template"+r["id"])
                         approved = r.get("evaluation", {}).get("flags", {})
                         if not approved:
                             st.caption("Verified promotion is disabled: no evaluation is attached.")
@@ -161,7 +174,10 @@ def results():
                 st.json(r["evaluation"])
     for path in sorted((ROOT / "results").glob("*.json")):
         with st.expander(path.stem):
-            st.json(json.loads(path.read_text(encoding="utf-8-sig")))
+            try:
+                st.json(json.loads(path.read_text(encoding="utf-8-sig")))
+            except (ValueError, OSError) as exc:
+                st.error(f"Cannot read {path.name}: {exc}")
 
 
 def lineage():
@@ -178,7 +194,7 @@ def audit():
     st.title("Audit and Export")
     s = store().snapshot()
     st.metric("Audit chain", "VALID" if store().audit_valid(s) else "INVALID")
-    st.dataframe(s["events"], use_container_width=True)
+    st.dataframe([{**event, "payload": json.dumps(event["payload"], sort_keys=True)} for event in s["events"]], use_container_width=True)
     st.download_button("Export complete evidence JSON", json.dumps(s, indent=2), "deployment-evidence.json", "application/json")
     active = s["versions"][s["active"]]
     report = "# Deployment evidence\n\nActive version: " + s["active"] + "\n\nVerification: " + active["verification"] + "\n\nActivation: " + active.get("activation_mode", "initial") + "\n\nSimulated creator consent. Demo activation does not establish successful unlearning.\n\n" + "\n".join(f"- {r['id']}: {r['action']} {r['artist']}, {r['status']}" for r in s["requests"])
@@ -191,7 +207,7 @@ def main():
     if password and not st.session_state.get("authenticated"):
         supplied = st.text_input("Demo access password", type="password")
         if st.button("Sign in"):
-            if hmac.compare_digest(supplied, password):
+            if hmac.compare_digest(supplied.encode("utf-8"), password.encode("utf-8")):
                 st.session_state.authenticated = True
                 st.rerun()
             st.error("Incorrect password")
@@ -199,7 +215,11 @@ def main():
     st.sidebar.title("Verifiable Unlearning")
     st.sidebar.caption("LIVE T4" if os.environ.get("UNLEARNING_ORIGINAL_DIR") else "LOCAL · persistent governance")
     st.sidebar.caption("Simulated consent · research prototype")
-    current = store().snapshot()
+    try:
+        current = store().snapshot()
+    except (ValueError, OSError, SQLAlchemyError) as exc:
+        st.error(f"Deployment state needs attention: {exc}")
+        st.stop()
     active = current["versions"][current["active"]]
     if active.get("activation_mode") == "demo_unverified":
         st.sidebar.warning("Active demo model · UNVERIFIED")
