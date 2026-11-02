@@ -21,13 +21,17 @@ candidate construction need the T4. The app reports this explicitly on CPU.
 
 ## Live T4 deployment
 
-Open `notebooks/25_live_functional_demo.ipynb` in Colab. Select T4, enable the
-existing `GITHUB_TOKEN` secret for private repository access, then run cells in
-order. Setup copies your existing ORIGINAL adapter and effective configuration
+Open `notebooks/26_final_live_demo.ipynb` in Colab. Select T4, enable the
+existing `GITHUB_TOKEN` secret for private repository access, then run Steps
+1–3 (or Run all). Setup updates even an existing checkout, stops the previous
+app process, and copies your existing ORIGINAL adapter and effective configuration
 from Drive to `/content/live_original`; no training is performed. The benchmark
 runs four diffusion steps, reports iterations/second and peak VRAM, and sets
-the generation-step limit. The next cell starts the password-protected app;
-the tunnel cell prints its HTTPS URL. Set a password of at least 12 characters.
+the generation-step limit. Step 3 starts the password-protected app and tunnel,
+then prints the HTTPS URL. Set a password of at least 12 characters.
+The review page must show **Review screen v2**. Rerun Step 3 to restart the app
+with the same Drive state. The optional stop cell defaults to false, so Run all
+does not stop the demo. The old notebook 25 now redirects to this final notebook.
 
 The original artifact directory is:
 `MyDrive/verifiable-unlearning/checkpoints/original_lora_balanced_v2`.

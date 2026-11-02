@@ -20,7 +20,7 @@ Colab. The subset is stored in the team's Drive, not in this repository.
 **Application update, 2 November 2026:** The entry point now connects to a
 persistent request/review/audit service and a real T4 inference backend.
 See [DEPLOYMENT.md](docs/DEPLOYMENT.md) and
-[notebook 25](notebooks/25_live_functional_demo.ipynb) to deploy with existing
+[notebook 26](notebooks/26_final_live_demo.ipynb) to deploy with existing
 weights. CPU workflow tests are available; GPU runtime acceptance remains to
 be run on Colab. The experimental results below are unchanged.
 

@@ -11,14 +11,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def restart(password: str):
-    """Return a new server process handle for the existing notebook's stop cell."""
-    original = Path('/content/live_original')
-    state = Path('/content/drive/MyDrive/verifiable-unlearning/live_deployment')
-    if len(password) < 12:
-        raise ValueError('Choose a password of at least 12 characters')
-    if not (original / 'original_lora.safetensors').is_file() or not (state / 'benchmark.json').is_file():
-        raise ValueError('Run notebook 25 setup and benchmark first')
+def stop_app():
+    """Release the existing app's GPU before installation or benchmarking."""
     if not Path('/proc').is_dir():
         raise RuntimeError('Run this helper in Colab')
     for entry in Path('/proc').iterdir():
@@ -43,6 +37,17 @@ def restart(password: str):
         time.sleep(1)
     else:
         raise RuntimeError('Port 8501 is still occupied. Stop the old app before retrying.')
+
+
+def restart(password: str):
+    """Return a new server process handle for the existing notebook's stop cell."""
+    original = Path('/content/live_original')
+    state = Path('/content/drive/MyDrive/verifiable-unlearning/live_deployment')
+    if len(password) < 12:
+        raise ValueError('Choose a password of at least 12 characters')
+    if not (original / 'original_lora.safetensors').is_file() or not (state / 'benchmark.json').is_file():
+        raise ValueError('Run final notebook setup and benchmark first')
+    stop_app()
     with open('/content/live-app.log', 'w') as log:
         process = subprocess.Popen([
             sys.executable, 'scripts/serve_live.py', '--original-dir', str(original),

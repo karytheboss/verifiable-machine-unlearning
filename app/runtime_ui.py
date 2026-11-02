@@ -57,7 +57,7 @@ def generate():
     maximum = max(4, min(30, int(os.environ.get("UNLEARNING_MAX_STEPS", "22"))))
     steps = st.slider("Diffusion steps", 4, max(5, maximum), min(22, maximum))
     if not os.environ.get("UNLEARNING_ORIGINAL_DIR"):
-        st.info("The persistent request and evidence tools work locally. Image generation connects when this app runs on your Colab T4 using notebook 25.")
+        st.info("The persistent request and evidence tools work locally. Image generation connects when this app runs on your Colab T4 using notebook 26.")
     if st.button("Generate image", type="primary"):
         try:
             image = None
