@@ -12,6 +12,9 @@ and non-commercial experimentation.
 The local development path is CPU-only. Diffusion training, UCE editing,
 and image generation were run through resumable Google Colab notebooks.
 
+For a short setup guide for group members, see
+[RUNNING_INSTRUCTIONS.md](RUNNING_INSTRUCTIONS.md).
+
 The WikiArt metadata audit and 1,200-image curated subset have completed on
 Colab. The subset is stored in the team's Drive, not in this repository.
 
