@@ -29,3 +29,9 @@ def test_old_notebook_redirects_to_final():
     notebook = json.loads((ROOT / 'notebooks/25_live_functional_demo.ipynb').read_text())
     assert all(cell['cell_type'] == 'markdown' for cell in notebook['cells'])
     assert '26_final_live_demo.ipynb' in ''.join(notebook['cells'][0]['source'])
+
+
+def test_live_torch_and_torchvision_versions_are_paired():
+    requirements = (ROOT / 'requirements-live.txt').read_text().splitlines()
+    assert 'torch==2.11.0' in requirements
+    assert 'torchvision==0.26.0' in requirements
